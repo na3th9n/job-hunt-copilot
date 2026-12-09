@@ -1,0 +1,33 @@
+# Secret scanning (decision D9: the repo is public). Runs in the pre-commit
+# hook (.githooks/pre-commit) and in CI. Extends gitleaks' built-in rules.
+title = "Job Hunt Copilot secret rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret (server) key"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "trigger-dev-key"
+description = "Trigger.dev API key"
+regex = '''tr_(?:dev|prod|stg|preview|pat)_[A-Za-z0-9]{16,}'''
+keywords = ["tr_dev_", "tr_prod_", "tr_stg_", "tr_preview_", "tr_pat_"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "Postgres connection string with a password"
+regex = '''postgres(?:ql)?://[^:@\s/]+:([^@\s]{4,})@[^\s'"]+'''
+secretGroup = 1
+keywords = ["postgres://", "postgresql://"]
+# The local Supabase in Docker uses the well-known password "postgres".
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''postgres(?:ql)?://postgres:postgres@(?:127\.0\.0\.1|localhost)''']
+
+[allowlist]
+description = "Generated files"
+paths = ['''pnpm-lock\.yaml''']

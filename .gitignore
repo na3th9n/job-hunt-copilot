@@ -1,0 +1,17 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Private eval data from Nathan's real history
+eval-data/
+
+node_modules/
+.next/
+.turbo/
+dist/
+.DS_Store
+
+# Personal docs: visible in Obsidian, never committed
+docs/private/
+CLAUDE.local.md

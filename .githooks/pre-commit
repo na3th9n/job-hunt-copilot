@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Blocks commits that contain secrets or personal data (the repo is public).
+# Enabled automatically by `pnpm install` (git config core.hooksPath .githooks).
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed. Install it with: brew install gitleaks" >&2
+  exit 1
+fi
+
+# 1. Never commit env files or private docs, even if .gitignore is bypassed with -f.
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env($|\.)|^docs/private/' | grep -vE '\.env\.example$' || true)
+if [ -n "$blocked" ]; then
+  echo "pre-commit: refusing to commit private files:" >&2
+  echo "$blocked" >&2
+  exit 1
+fi
+
+# 2. Secret scan of the staged changes.
+gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+
+# 3. The owner's email (read from the git-ignored .env.local) must not appear in commits.
+if [ -f .env.local ]; then
+  email=$(grep -E '^ADMIN_EMAIL=' .env.local | head -1 | cut -d= -f2- | tr -d '"' || true)
+  if [ -n "${email:-}" ] && git diff --cached -U0 | grep -E '^\+' | grep -qiF "$email"; then
+    echo "pre-commit: the owner's email address appears in the staged changes. Remove it." >&2
+    exit 1
+  fi
+fi

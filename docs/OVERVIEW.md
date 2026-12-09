@@ -1,0 +1,67 @@
+# Overview
+
+A one-page map of Job Hunt Copilot: what the pieces are and how they talk to each other.
+
+Last updated: 2026-12-09 (Milestone 1)
+
+## The picture
+
+```mermaid
+flowchart LR
+    you([You in a browser]) -->|Sign in with Google| web
+    subgraph Vercel
+      web[Web app<br/>Next.js]
+    end
+    subgraph Supabase
+      auth[Auth<br/>Google sign-in]
+      db[(Postgres<br/>+ Row Level Security)]
+      rt[Realtime]
+    end
+    subgraph Trigger.dev
+      jobs[Background jobs<br/>e.g. Test run]
+    end
+    web -->|as you, RLS applies| db
+    web -->|start a job| jobs
+    jobs -->|write progress| db
+    db -->|changes| rt -->|live updates| web
+    web --- auth
+```
+
+## The pieces in plain English
+
+| Piece | What it does | Where it lives |
+|---|---|---|
+| Web app | The pages you click: Leads, Applications, Outreach, Runs, Settings. | `apps/web`, hosted on Vercel |
+| Sign-in | Google sign-in through Supabase. You get in only if your email is on the **allow-list**. | Supabase Auth + `allow_list` table |
+| Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. | Supabase Postgres; schema in `packages/db` |
+| Background jobs | Long work (the daily search, later) runs here, not in the web app, so it can take minutes, retry steps and never time out. | Trigger.dev; jobs in `apps/web/src/trigger` |
+| Live updates | When a job writes progress, the Runs page updates by itself. | Supabase Realtime |
+| Shared logic | Code used by the web app, jobs and (later) the Chrome extension. | `packages/core`, `packages/shared` |
+
+## How a "Test run" works
+
+1. You press **Test run** on the Runs page.
+2. The web app creates a `runs` row (as you, so RLS checks it's yours) and asks Trigger.dev to start the `test-run` job.
+3. The job walks through 4 pretend steps, writing progress to the row after each one.
+4. Supabase Realtime pushes each change to your browser, so the steps tick off live.
+5. The run ends as **succeeded**, or **failed** with the error saved.
+
+The real daily pipeline (Milestone 4 onward) uses exactly this path.
+
+## How your data is protected
+
+- **Row Level Security** on every table. Tests create two users and prove neither can read, change or delete the other's rows, in every table.
+- **Allow-list:** a signed-in Google account that isn't on the list can't read anything, even rows it somehow owns.
+- **Server-only data** (Gmail tokens, later API keys) has no browser access at all.
+- **Public repo, no secrets:** a secret scanner (gitleaks) runs before every commit and in CI. `.env.local` and `docs/private/` are never committed.
+
+## Repo layout
+
+| Folder | Contents |
+|---|---|
+| `apps/web` | Next.js app, Trigger.dev jobs, Playwright tests |
+| `packages/db` | Drizzle schema, migrations (incl. RLS), RLS tests |
+| `packages/core` | Pipeline logic (M1: the test-run job) |
+| `packages/shared` | Zod schemas and types shared everywhere |
+| `supabase/` | Config for the local Supabase used in tests |
+| `docs/` | Spec, roadmap, decisions, milestone plans and reports |

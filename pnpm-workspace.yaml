@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependencies allowed to run install scripts (pnpm blocks others by default).
+allowBuilds:
+  esbuild: true
+  supabase: true
+  sharp: true
+  "@tailwindcss/oxide": true
+  unrs-resolver: true
+  "@depot/cli": true
