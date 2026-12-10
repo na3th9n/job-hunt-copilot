@@ -1,13 +1,14 @@
 # Milestone 1: Foundation (report)
 
 **Dates:** 2026-12-09 → (in progress)
-**Status:** Built, tested, pushed (CI green). Waiting for the deploys, then Nathan's QA.
+**Status:** Deployed. Live URL: https://job-hunt-copilot-theta.vercel.app. Waiting on 2 setup steps (below), then Nathan's QA.
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** sign in with Google (allow-list, you're admin), click through an empty app shell, and press **Test run** on Runs to watch a background job tick through its steps live.
 - ✅ **Pushed:** public repo https://github.com/na3th9n/job-hunt-copilot, CI green.
-- 🟥 **Approve:** the deploys to Vercel and Trigger.dev (plus a Vercel login or dashboard import).
+- ✅ **Deployed:** web app on Vercel (https://job-hunt-copilot-theta.vercel.app), test job on Trigger.dev production.
+- 🟥 **Before QA:** add the live URL to Supabase's redirect URLs and Google's origins, and create a Trigger.dev production key (see START-HERE).
 - 🟥 **Test:** the QA checklist below on the live URL (about 15 min), once it's deployed.
 - 🟥 **Decide:** nothing new.
 - 🟨 **Risks:** Supabase pauses after a week of no activity; Google sign-in stays in "Testing" mode (fine for now).
@@ -50,6 +51,7 @@
 - Applied the migrations to the hosted Supabase project (it was empty) and allow-listed the admin email there.
 - Built the production web app; typecheck and lint are clean.
 - Scanned all files for the first commit: no secrets, no email addresses, no Supabase/Trigger.dev project IDs.
+- Deployed: Vercel builds from `main` automatically; the Trigger.dev production deploy copies `SUPABASE_URL` / `SUPABASE_SECRET_KEY` into Trigger.dev itself (`syncEnvVars` in `trigger.config.ts`). Checked the live URL: signed-out visitors are redirected to `/login`.
 - Ran the real job path locally: Trigger.dev (dev mode) picked up the job and the `runs` row moved queued → running → 4/4 steps → succeeded. This found a silent failure (updating a missing run did nothing), now fixed and tested.
 
 ## Nathan's hands-on QA (required)
@@ -80,6 +82,7 @@ Note for step 3: Google OAuth is in Testing mode, so Google itself may block an 
 
 - **Supabase pauses** after a week without activity (free tier). Until the daily run starts (M7), un-pause it in the dashboard if needed.
 - **Email/password sign-up** is on by default in the hosted Supabase project. It can't get past the allow-list (it needs a confirmed, listed email), but switching it off in Supabase → Authentication → Providers → Email is tidier. 🟨
+- **The live URL is `job-hunt-copilot-theta.vercel.app`**: `job-hunt-copilot.vercel.app` belongs to someone else.
 - **Trigger.dev deploys are manual** for now (`pnpm --filter @jhc/web trigger:deploy`). Deploying from CI needs a Trigger.dev access token as a GitHub secret; that can wait until jobs change often (M4).
 - Deleting a lead that an application or outreach row points to is blocked by the database. That's fine until M2 adds deleting.
 
