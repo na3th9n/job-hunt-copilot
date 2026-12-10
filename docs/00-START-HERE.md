@@ -7,7 +7,7 @@ Last updated: 2026-12-09
 
 ## 🟥 Needs you
 
-1. **Milestone 1 is built and tested locally.** Approve the GitHub push and deploys in the Claude chat (the questions are there).
+1. **Milestone 1 is pushed** (https://github.com/na3th9n/job-hunt-copilot, CI green). Say "deploy" in the Claude chat, and either run `npx vercel login` or import the repo in Vercel's dashboard.
 2. **Then do the QA checklist** in [[M1-report]] on the live URL (about 15 min) and tick the sign-off.
 
 ## 🟨 Worth a glance

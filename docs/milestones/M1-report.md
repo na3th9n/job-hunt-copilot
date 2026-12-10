@@ -1,16 +1,17 @@
 # Milestone 1: Foundation (report)
 
 **Dates:** 2026-12-09 → (in progress)
-**Status:** Built and tested locally. Waiting for the GitHub push, deploys, then Nathan's QA.
+**Status:** Built, tested, pushed (CI green). Waiting for the deploys, then Nathan's QA.
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** sign in with Google (allow-list, you're admin), click through an empty app shell, and press **Test run** on Runs to watch a background job tick through its steps live.
-- 🟥 **Approve:** creating the public GitHub repo + first push, then the deploys to Vercel and Trigger.dev (asked in chat).
+- ✅ **Pushed:** public repo https://github.com/na3th9n/job-hunt-copilot, CI green.
+- 🟥 **Approve:** the deploys to Vercel and Trigger.dev (plus a Vercel login or dashboard import).
 - 🟥 **Test:** the QA checklist below on the live URL (about 15 min), once it's deployed.
 - 🟥 **Decide:** nothing new.
 - 🟨 **Risks:** Supabase pauses after a week of no activity; Google sign-in stays in "Testing" mode (fine for now).
-- **Tests:** 147 passing locally (20 unit, 116 RLS + job, 5 browser, 6 secret-scan checks). CI not run yet: the repo isn't pushed. No AI yet, so no eval set.
+- **Tests:** 148 passing locally and in CI (20 unit, 117 RLS + job, 5 browser, 6 secret-scan checks). No AI yet, so no eval set.
 
 ---
 
@@ -39,16 +40,17 @@
 | RLS isolation (`packages/db/test/db`, 114 tests) | For **every** user-owned table: A sees only A's rows, can't update, delete or re-own B's rows; outsiders and signed-out users see nothing. Also: RLS is on for every table, every table is classified, composite keys stop linking to another user's rows, unconfirmed emails get no access, `gmail_tokens` is unreadable, companies are read-only. | ✅ 114/114 |
 | Mutation check (manual) | Broke the `leads` policy, then switched RLS off on `runs`: the suite went red each time (6 and 8 failures), then green again once restored. | ✅ |
 | Schema | Migrations apply to an empty DB and re-run cleanly (also ran twice against local and once against hosted). Schema lists match spec §5. | ✅ |
-| Job (`packages/core`) | Test run ends as `succeeded` with every step done; a forced failure ends as `failed` with the error saved. Run in memory and against the local Supabase. | ✅ 5/5 |
+| Job (`packages/core`) | Test run ends as `succeeded` with every step done; a forced failure ends as `failed` with the error saved; a missing run row fails loudly. Run in memory and against the local Supabase. | ✅ 6/6 |
 | Playwright smoke (`apps/web/e2e`) | Signed-out → sign-in page; allow-listed user sees their name and every nav page loads; Runs page connects to live updates; not-invited user is refused; sign-out works. | ✅ 5/5 |
 | Secret scan (`scripts/test-secret-scan.sh`) | Fake AWS, Supabase, Trigger.dev and Postgres-URL secrets and a `.env.local` are all blocked; a clean commit goes through. | ✅ 6/6 |
-| CI on GitHub | All of the above on every push. | ⏳ after the first push |
+| CI on GitHub | All of the above on every push. | ✅ green (the first run caught a type error that a stale local cache hid; fixed) |
 
 ### My own checks
 
 - Applied the migrations to the hosted Supabase project (it was empty) and allow-listed the admin email there.
 - Built the production web app; typecheck and lint are clean.
 - Scanned all files for the first commit: no secrets, no email addresses, no Supabase/Trigger.dev project IDs.
+- Ran the real job path locally: Trigger.dev (dev mode) picked up the job and the `runs` row moved queued → running → 4/4 steps → succeeded. This found a silent failure (updating a missing run did nothing), now fixed and tested.
 
 ## Nathan's hands-on QA (required)
 
@@ -87,7 +89,7 @@ $0. No AI calls. All services on free tiers.
 
 ## Notes for the next milestone
 
-- Local dev: `pnpm db:start`, then `pnpm --filter @jhc/web dev`. Background jobs locally need `pnpm --filter @jhc/web trigger:dev` in a second terminal.
+- Local dev: `pnpm db:start`, then `pnpm --filter @jhc/web dev`. Background jobs locally need `pnpm --filter @jhc/web trigger:dev` in a second terminal. That worker reads `.env.local`, so it writes to the **hosted** database; to point it at the local one, use `trigger dev start --env-file <file with local SUPABASE_URL / SUPABASE_SECRET_KEY>`.
 - New tables: add them to the right list in `packages/db/src/schema.ts` and give them RLS in a migration, or the tests fail.
 - `getCurrentUser()` in `apps/web/src/lib/auth.ts` is the single place that checks sign-in plus the allow-list.
 - Decide UI direction (O1) before M2, then consider adding shadcn/ui and turning Cache Components back on.

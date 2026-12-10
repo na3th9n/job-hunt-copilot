@@ -24,8 +24,9 @@ export interface RunStore {
 export function createSupabaseRunStore(admin: SupabaseClient): RunStore {
   return {
     async update(runId, patch) {
-      const { error } = await admin.from("runs").update(patch).eq("id", runId);
+      const { data, error } = await admin.from("runs").update(patch).eq("id", runId).select("id");
       if (error) throw new Error(`Failed to update run ${runId}: ${error.message}`);
+      if (!data?.length) throw new Error(`Run ${runId} not found`);
     },
   };
 }

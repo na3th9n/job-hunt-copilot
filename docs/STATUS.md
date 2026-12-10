@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-09
 
-**Current milestone:** 1, Foundation. Built and tested locally. Waiting on the GitHub push, deploys and Nathan's QA.
+**Current milestone:** 1, Foundation. Built, tested and pushed (CI green). Waiting on the deploys and Nathan's QA.
 
 ## What works
 
@@ -15,11 +15,11 @@ Last updated: 2026-12-09
 
 | Suite | Count | State |
 |---|---|---|
-| Unit (schema lists, job logic) | 20 | ✅ local |
-| RLS isolation + job tests (local Supabase) | 116 | ✅ local |
-| Playwright smoke test | 5 | ✅ local |
-| Secret scan test | 6 checks | ✅ local |
-| CI on GitHub | — | not run yet (repo not pushed) |
+| Unit (schema lists, job logic) | 20 | ✅ local + CI |
+| RLS isolation + job tests (local Supabase) | 117 | ✅ local + CI |
+| Playwright smoke test | 5 | ✅ local + CI |
+| Secret scan test | 6 checks | ✅ local + CI |
+| CI on GitHub | 3 jobs | ✅ green |
 
 ## Next
 

@@ -27,6 +27,15 @@ async function newRun() {
 }
 
 describe("test-run job (local Supabase)", () => {
+  it("fails loudly if the run row doesn't exist", async () => {
+    await expect(
+      executeTestRun(
+        { runId: "00000000-0000-4000-8000-00000000dead", stepSeconds: 0 },
+        { store: createSupabaseRunStore(admin), sleep: async () => {} },
+      ),
+    ).rejects.toThrow(/not found/);
+  });
+
   it("creates a runs row and ends as succeeded", async () => {
     const runId = await newRun();
     await executeTestRun({ runId, stepSeconds: 0 }, { store: createSupabaseRunStore(admin), sleep: async () => {} });
