@@ -28,6 +28,7 @@
     "@next/env": "16.5.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
+    "@trigger.dev/build": "4.9.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

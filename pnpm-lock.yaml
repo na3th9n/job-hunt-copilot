@@ -75,6 +75,9 @@ importers:
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
+      '@trigger.dev/build':
+        specifier: 4.9.4
+        version: 4.9.4(magicast@0.3.5)(supports-color@10.2.2)(typescript@5.9.3)(zod@4.6.7)
       '@types/node':
         specifier: ^20
         version: 20.19.43
