@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-09
 
-**Current milestone:** 1, Foundation. Deployed to https://job-hunt-copilot-theta.vercel.app (CI green). Waiting on 2 setup steps and Nathan's QA.
+**Current milestone:** 1, Foundation. Deployed to https://job-hunt-copilot-theta.vercel.app and checked end to end (CI green). Waiting for Nathan's QA.
 
 ## What works
 
@@ -17,7 +17,7 @@ Last updated: 2026-12-09
 |---|---|---|
 | Unit (schema lists, job logic) | 20 | ✅ local + CI |
 | RLS isolation + job tests (local Supabase) | 117 | ✅ local + CI |
-| Playwright smoke test | 5 | ✅ local + CI |
+| Playwright smoke test | 6 | ✅ local + CI |
 | Secret scan test | 6 checks | ✅ local + CI |
 | CI on GitHub | 3 jobs | ✅ green |
 

@@ -7,8 +7,7 @@ Last updated: 2026-12-09
 
 ## 🟥 Needs you
 
-1. **Trigger.dev production key** (2 min): Trigger.dev dashboard → your project → API keys → **Production** → create a secret key. Paste it into `.env.local` as `TRIGGER_SECRET_KEY_PROD=...`, then tell Claude "key added".
-2. **Then** do the QA checklist in [[M1-report]] on https://job-hunt-copilot-theta.vercel.app (about 15 min).
+1. **Do the QA checklist** in [[M1-report]] on https://job-hunt-copilot-theta.vercel.app (about 15 min), then tick the sign-off. Everything is set up and I've checked sign-in and a live Test run myself.
 
 ## 🟨 Worth a glance
 
@@ -17,6 +16,7 @@ Last updated: 2026-12-09
 
 ## Recent changes
 
+- 2026-12-11: Trigger.dev production key added; fixed a bug where live updates didn't show in the browser; a live Test run now works end to end.
 - 2026-12-11: live URL added to Supabase's redirect URLs and Google's origins; Google sign-in on the live site checked (shows you as Admin).
 - 2026-12-10: Milestone 1 pushed (public repo, CI green) and deployed to https://job-hunt-copilot-theta.vercel.app.
 - 2026-12-09: Milestone 1 built. What changed:

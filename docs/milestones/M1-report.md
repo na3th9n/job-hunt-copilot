@@ -1,18 +1,18 @@
 # Milestone 1: Foundation (report)
 
 **Dates:** 2026-12-09 → (in progress)
-**Status:** Deployed. Live URL: https://job-hunt-copilot-theta.vercel.app. Waiting on 2 setup steps (below), then Nathan's QA.
+**Status:** Deployed and checked end to end. Live URL: https://job-hunt-copilot-theta.vercel.app. Waiting for Nathan's QA.
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** sign in with Google (allow-list, you're admin), click through an empty app shell, and press **Test run** on Runs to watch a background job tick through its steps live.
 - ✅ **Pushed:** public repo https://github.com/na3th9n/job-hunt-copilot, CI green.
 - ✅ **Deployed:** web app on Vercel (https://job-hunt-copilot-theta.vercel.app), test job on Trigger.dev production.
-- 🟥 **Before QA:** create a Trigger.dev production key (see START-HERE), so Test run works on the live site. Sign-in already works there.
+- ✅ **Live check:** Google sign-in works; a Test run on the live site moved through all 4 steps to succeeded with no refresh.
 - 🟥 **Test:** the QA checklist below on the live URL (about 15 min), once it's deployed.
 - 🟥 **Decide:** nothing new.
 - 🟨 **Risks:** Supabase pauses after a week of no activity; Google sign-in stays in "Testing" mode (fine for now).
-- **Tests:** 148 passing locally and in CI (20 unit, 117 RLS + job, 5 browser, 6 secret-scan checks). No AI yet, so no eval set.
+- **Tests:** 149 passing (20 unit, 117 RLS + job, 6 browser, 6 secret-scan checks). No AI yet, so no eval set.
 
 ---
 
@@ -42,7 +42,7 @@
 | Mutation check (manual) | Broke the `leads` policy, then switched RLS off on `runs`: the suite went red each time (6 and 8 failures), then green again once restored. | ✅ |
 | Schema | Migrations apply to an empty DB and re-run cleanly (also ran twice against local and once against hosted). Schema lists match spec §5. | ✅ |
 | Job (`packages/core`) | Test run ends as `succeeded` with every step done; a forced failure ends as `failed` with the error saved; a missing run row fails loudly. Run in memory and against the local Supabase. | ✅ 6/6 |
-| Playwright smoke (`apps/web/e2e`) | Signed-out → sign-in page; allow-listed user sees their name and every nav page loads; Runs page connects to live updates; not-invited user is refused; sign-out works. | ✅ 5/5 |
+| Playwright smoke (`apps/web/e2e`) | Signed-out → sign-in page; allow-listed user sees their name and every nav page loads; Runs page connects to live updates; **a run's progress appears without a refresh**; not-invited user is refused; sign-out works. | ✅ 6/6 |
 | Secret scan (`scripts/test-secret-scan.sh`) | Fake AWS, Supabase, Trigger.dev and Postgres-URL secrets and a `.env.local` are all blocked; a clean commit goes through. | ✅ 6/6 |
 | CI on GitHub | All of the above on every push. | ✅ green (the first run caught a type error that a stale local cache hid; fixed) |
 
@@ -52,6 +52,7 @@
 - Built the production web app; typecheck and lint are clean.
 - Scanned all files for the first commit: no secrets, no email addresses, no Supabase/Trigger.dev project IDs.
 - Added the live URL to Supabase (Site URL + redirect URLs) and to the Google OAuth client's JavaScript origins. Signed in on the live site with Google: the shell shows the owner's name and the Admin label.
+- Pressed Test run on the live site: queued → 4 steps → succeeded, live. The first try exposed a real bug (below), now fixed and covered by a new browser test.
 - Deployed: Vercel builds from `main` automatically; the Trigger.dev production deploy copies `SUPABASE_URL` / `SUPABASE_SECRET_KEY` into Trigger.dev itself (`syncEnvVars` in `trigger.config.ts`). Checked the live URL: signed-out visitors are redirected to `/login`.
 - Ran the real job path locally: Trigger.dev (dev mode) picked up the job and the `runs` row moved queued → running → 4/4 steps → succeeded. This found a silent failure (updating a missing run did nothing), now fixed and tested.
 
@@ -80,6 +81,10 @@ Note for step 3: Google OAuth is in Testing mode, so Google itself may block an 
 - [D13](../DECISIONS.md): free-tier limits, re-checked.
 
 ## Known issues and risks
+
+- **Fixed during deploy:** live updates silently did nothing in the browser. The Realtime channel could join before the user's login token was attached, so the database's security rules (correctly) sent it nothing. The page now attaches the token first. The old smoke test only checked "connected", so it missed this; the new test checks that a change actually shows up.
+- **Vercel preview deployments use the production Trigger.dev key**, so a Test run on a preview link runs in production. Harmless for the test job; give previews their own key before real pipelines (M4).
+- One leftover run from Dec 10 (started from the dev environment, never picked up) is marked **cancelled**.
 
 - **Supabase pauses** after a week without activity (free tier). Until the daily run starts (M7), un-pause it in the dashboard if needed.
 - **Email/password sign-up** is on by default in the hosted Supabase project. It can't get past the allow-list (it needs a confirmed, listed email), but switching it off in Supabase → Authentication → Providers → Email is tidier. 🟨
