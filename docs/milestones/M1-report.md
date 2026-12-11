@@ -1,7 +1,7 @@
 # Milestone 1: Foundation (report)
 
-**Dates:** 2026-12-09 → (in progress)
-**Status:** Deployed and checked end to end. Live URL: https://job-hunt-copilot-theta.vercel.app. Waiting for Nathan's QA.
+**Dates:** 2026-12-09 → 2026-12-11
+**Status:** ✅ Done. Signed off by Nathan on 2026-12-11. Live URL: https://job-hunt-copilot-theta.vercel.app.
 
 ## Review card (Nathan: read only this part)
 
@@ -60,19 +60,19 @@
 
 Do these on the **live URL**. Tick each one, or write what went wrong.
 
-- [ ] 1. Open the live URL in a private window: you're sent to the sign-in page.
-- [ ] 2. Sign in with your Google account: you land on the app shell and see your name.
-- [ ] 3. Sign in with a Google account that is **not** on the allow-list: it's refused ("You're not invited yet").
-- [ ] 4. Click every page in the nav (Leads, Applications, Outreach, Runs, Settings): each one loads, no error screens.
-- [ ] 5. Go to Runs and press **Test run**: a new run appears, moves through its steps live without a refresh, and ends as succeeded.
-- [ ] 6. Refresh the page: the finished run is still listed.
-- [ ] 7. Sign out, then sign back in: everything still works.
-- [ ] 8. Open the GitHub repo while signed out: code and docs are there, and **no** `.env` files, `docs/private/` or personal details.
-- [ ] 9. Open `docs/OVERVIEW.md` in Obsidian: it makes sense to you (tell me anything unclear).
+- [x] 1. Open the live URL in a private window: you're sent to the sign-in page.
+- [x] 2. Sign in with your Google account: you land on the app shell and see your name.
+- [x] 3. Sign in with a Google account that is **not** on the allow-list: it's refused ("You're not invited yet").
+- [x] 4. Click every page in the nav (Leads, Applications, Outreach, Runs, Settings): each one loads, no error screens.
+- [x] 5. Go to Runs and press **Test run**: a new run appears, moves through its steps live without a refresh, and ends as succeeded.
+- [x] 6. Refresh the page: the finished run is still listed.
+- [x] 7. Sign out, then sign back in: everything still works.
+- [x] 8. Open the GitHub repo while signed out: code and docs are there, and **no** `.env` files, `docs/private/` or personal details. (Checked by a separate session on 2026-12-11: all branches and full history clean. The owner's email was in the author line of the first 13 commits; new commits use the GitHub noreply address.)
+- [x] 9. Open `docs/OVERVIEW.md` in Obsidian: it makes sense to you (tell me anything unclear).
 
 Note for step 3: Google OAuth is in Testing mode, so Google itself may block an account that isn't a test user before it reaches the app. Either result counts as "refused".
 
-**Signed off by Nathan:** ☐ yes, date: ____
+**Signed off by Nathan:** yes, date: Dec 11th, 2026
 
 ## Decisions made
 
@@ -102,3 +102,4 @@ $0. No AI calls. All services on free tiers.
 - New tables: add them to the right list in `packages/db/src/schema.ts` and give them RLS in a migration, or the tests fail.
 - `getCurrentUser()` in `apps/web/src/lib/auth.ts` is the single place that checks sign-in plus the allow-list.
 - Decide UI direction (O1) before M2, then consider adding shadcn/ui and turning Cache Components back on.
+- **Do in M2 (Nathan, 2026-12-11): fix the click lag between pages.** Each click waits ~0.3–0.6 s on the server with no visual feedback. Plan: add `loading.tsx` to the `(app)` group (instant skeleton + lets nav links prefetch), use `getClaims()` (local JWT check) instead of `getUser()` in `getCurrentUser`, and fold `is_allowed` + `is_admin` into one RPC.

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-09
 
-**Current milestone:** 1, Foundation. Deployed to https://job-hunt-copilot-theta.vercel.app and checked end to end (CI green). Waiting for Nathan's QA.
+**Current milestone:** 1 (Foundation) is ✅ done, signed off 2026-12-11. Next: Milestone 2.
 
 ## What works
 

@@ -7,15 +7,15 @@ Last updated: 2026-12-09
 
 ## 🟥 Needs you
 
-1. **Do the QA checklist** in [[M1-report]] on https://job-hunt-copilot-theta.vercel.app (about 15 min), then tick the sign-off. Everything is set up and I've checked sign-in and a live Test run myself.
+1. **Milestone 2 session:** it starts by settling the UI direction (O1) with you, then writes the M2 plan for your "go".
 
 ## 🟨 Worth a glance
 
 - Optional tidy-up: switch off email/password sign-up in Supabase → Authentication → Providers → Email (only Google is used).
-- Before Milestone 2: pick a UI direction (look at https://linear.app).
 
 ## Recent changes
 
+- 2026-12-11: ✅ Milestone 1 signed off.
 - 2026-12-11: new [[DATABASE]] page with diagrams of every table. From now on, each milestone report shows any database changes as a diagram.
 - 2026-12-11: Trigger.dev production key added; fixed a bug where live updates didn't show in the browser; a live Test run now works end to end.
 - 2026-12-11: live URL added to Supabase's redirect URLs and Google's origins; Google sign-in on the live site checked (shows you as Admin).
