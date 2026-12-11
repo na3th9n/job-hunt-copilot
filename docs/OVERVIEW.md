@@ -31,7 +31,7 @@ flowchart LR
 
 | Piece | What it does | Where it lives |
 |---|---|---|
-| Web app | The pages you click: Leads, Applications, Outreach, Runs, Import, Settings. Dark serif + monospace look (D14), built with shadcn/ui and TanStack Table. | `apps/web`, hosted on Vercel |
+| Web app | The pages you click: Leads, Applications, Outreach, Runs, Import, Settings. Plain look (D14), built with shadcn/ui and TanStack Table. | `apps/web`, hosted on Vercel |
 | Sheet importer | Reads the CSV exports of your Google Sheet, shows a preview, and saves the rows as you (so the security rules apply). Each row has a "dedupe key", so importing twice adds nothing. | `packages/core/src/import` |
 | Sign-in | Google sign-in through Supabase. You get in only if your email is on the **allow-list**. | Supabase Auth + `allow_list` table |
 | Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. Diagrams: [[DATABASE]]. | Supabase Postgres; schema in `packages/db` |

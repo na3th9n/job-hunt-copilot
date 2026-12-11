@@ -20,11 +20,11 @@ export type RunRow = {
 };
 
 const STATUS_STYLE: Record<RunStatus, string> = {
-  queued: "border-border text-muted-foreground",
-  running: "border-sky-400/60 text-sky-300",
-  succeeded: "border-emerald-400/60 text-emerald-300",
-  failed: "border-destructive/70 text-destructive",
-  cancelled: "border-border text-muted-foreground",
+  queued: "border-transparent bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+  running: "border-transparent bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
+  succeeded: "border-transparent bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
+  failed: "border-transparent bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+  cancelled: "border-transparent bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
 };
 const STEP_ICON: Record<RunStep["status"], string> = { pending: "○", running: "◐", done: "●", failed: "✕" };
 
@@ -110,10 +110,10 @@ export function RunsLive({ userId, initialRuns }: { userId: string; initialRuns:
       ) : (
         <ul className="space-y-3" data-testid="runs-list">
           {runs.map((run) => (
-            <li key={run.id} className="border border-border bg-card p-3">
+            <li key={run.id} className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between">
                 <span className="font-medium capitalize">{run.type} run</span>
-                <span className={`border px-2 py-0.5 text-xs ${STATUS_STYLE[run.status]}`} data-testid="run-status">
+                <span className={`rounded border px-2 py-0.5 text-xs ${STATUS_STYLE[run.status]}`} data-testid="run-status">
                   {run.status}
                 </span>
               </div>

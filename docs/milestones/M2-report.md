@@ -5,7 +5,7 @@
 
 ## Review card (Nathan: read only this part)
 
-- **You can now:** upload your Sheet's three tabs on **Import** (preview first, nothing saved until you press Import), then triage **Leads** with the keyboard and browse **Applications** with a side panel. Everything is in the new dark serif + monospace look (D14).
+- **You can now:** upload your Sheet's three tabs on **Import** (preview first, nothing saved until you press Import), then triage **Leads** with the keyboard and browse **Applications** with a side panel. The look is M1's plain style, as you asked (D14).
 - **Faster clicks:** every page shows its frame instantly, and the sign-in check went from 3 trips to the database to 1.
 - 🟥 **Decide:** OK to update the live database, fill in your profile there, and push to `main` (which deploys)?
 - 🟥 **Test:** the QA checklist below, after the deploy (about 25 min). You'll need CSV exports of Jobs, Job leads and Outreach.
@@ -21,7 +21,7 @@
 
 | Piece | What it does |
 |---|---|
-| New look (D14) | shadcn/ui components themed dark: Fraunces serif titles, JetBrains Mono text, thin outlined buttons, boxed rows. Applied to every page, sign-in included. |
+| Look (D14) | shadcn/ui buttons and a TanStack table styled like M1: system font, soft grey borders, rounded buttons, light or dark following your computer. A dark serif + monospace version was built first and dropped at your request. |
 | Click-lag fix | `loading.tsx` + a skeleton inside each page; `getClaims()` checks the login token locally (the project signs tokens with ES256 keys, so no network call); one `my_access()` database call replaces `is_allowed` + `is_admin`. |
 | Cache Components (D11 → D15) | Switched on with Partial Prefetching. Each app page's frame is pre-built (◐ in the build output) and the signed-in data streams in. |
 | Importer | `packages/core/src/import`: CSV parser for the Jobs, Job leads and Outreach tabs (spec §8), and a saver that runs as the signed-in user (RLS applies). Detects the tab from the headers. |
@@ -62,7 +62,7 @@ All test CSVs are made up (`packages/core/test/fixtures`). Your real exports nev
 Do these on the **live URL** after the deploy. Tick each one, or write what went wrong.
 
 - [ ] 1. Click between Leads, Applications, Runs and Settings: each click responds at once (a grey outline or the page), with no freeze.
-- [ ] 2. The app looks like D14: dark, serif page titles, monospace text, outlined buttons.
+- [ ] 2. The app looks like Milestone 1 (plain system font), in light or dark to match your computer.
 - [ ] 3. In Google Sheets, for each of Jobs, Job leads and Outreach: File → Download → CSV. On **Import**, choose all three. Each preview's "Rows read" matches that tab's row count (minus empty rows); any "can't read" rows have reasons that make sense.
 - [ ] 4. Press Import on all three. Then choose one file again: it shows 0 new.
 - [ ] 5. Spot-check 10 applications: right company, position, date, status and notes.

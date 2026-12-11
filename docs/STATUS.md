@@ -7,7 +7,7 @@ Last updated: 2026-12-11
 ## What works
 
 - Sign in with Google (allow-list; Nathan is admin). Not-invited accounts see "You're not invited yet".
-- New look (D14): dark, serif page titles, monospace text, outlined buttons, boxed rows.
+- Look (D14): Milestone 1's plain style (system font, light or dark following your computer).
 - **Import:** upload the Sheet's Jobs, Job leads and Outreach CSVs, preview counts and unreadable rows, import. Importing again adds nothing.
 - **Leads:** filter, sort, search, side panel, keyboard triage (j/k, s/h/a/n, o).
 - **Applications:** filter by status, side panel with timeline and editable notes.

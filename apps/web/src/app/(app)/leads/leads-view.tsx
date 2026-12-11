@@ -232,18 +232,18 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
   const n = lead.notes ?? {};
   const parts = (["what", "size", "outreach", "caveats"] as const).filter((k) => n[k]);
   return (
-    <aside className="w-full shrink-0 border border-border bg-card p-4 lg:sticky lg:top-4 lg:w-[380px]" data-testid="side-panel" aria-label="Lead details">
+    <aside className="w-full shrink-0 rounded-md border border-border bg-card p-4 lg:sticky lg:top-4 lg:w-[380px]" data-testid="side-panel" aria-label="Lead details">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-xs text-muted-foreground">{lead.company_name}</div>
-          <h2 className="mt-1 font-serif text-2xl font-bold leading-tight">{lead.role_title}</h2>
+          <h2 className="mt-1 text-base font-semibold leading-snug">{lead.role_title}</h2>
         </div>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close panel">
           ✕
         </button>
       </div>
 
-      <dl className="mt-4 grid grid-cols-[90px_1fr] gap-y-1 text-xs">
+      <dl className="mt-4 grid grid-cols-[90px_1fr] gap-y-1 text-sm">
         <dt className="text-muted-foreground">Status</dt>
         <dd className="flex items-center gap-1.5">
           <StatusDot status={lead.status} /> {LEAD_STATUS_LABEL[lead.status]}
@@ -261,13 +261,13 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
       </dl>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <Button size="sm" onClick={() => onStatus("skipped")} disabled={lead.status === "skipped"}>
+        <Button size="sm" variant="outline" onClick={() => onStatus("skipped")} disabled={lead.status === "skipped"}>
           Skip <Kbd>s</Kbd>
         </Button>
-        <Button size="sm" onClick={() => onStatus("pending")} disabled={lead.status === "pending"}>
+        <Button size="sm" variant="outline" onClick={() => onStatus("pending")} disabled={lead.status === "pending"}>
           Hold <Kbd>h</Kbd>
         </Button>
-        <Button size="sm" onClick={() => onStatus("applied")} disabled={lead.status === "applied"}>
+        <Button size="sm" variant="outline" onClick={() => onStatus("applied")} disabled={lead.status === "applied"}>
           Applied <Kbd>a</Kbd>
         </Button>
         <Button size="sm" variant="outline" onClick={() => onStatus("not_applied")} disabled={lead.status === "not_applied"}>
@@ -280,25 +280,25 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
           href={lead.apply_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 block truncate text-xs text-highlight underline-offset-4 hover:underline"
+          className="mt-3 block truncate text-sm text-highlight underline-offset-4 hover:underline"
         >
           Open posting ↗ {lead.apply_url}
         </a>
       )}
 
       {parts.length > 0 && (
-        <div className="mt-5 space-y-3 border-t border-border pt-4 text-xs leading-relaxed">
+        <div className="mt-5 space-y-3 border-t border-border pt-4 text-sm leading-relaxed">
           {parts.map((k) => (
             <div key={k}>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{k}</div>
+              <div className="text-xs font-medium capitalize text-muted-foreground">{k}</div>
               <p className="mt-0.5 whitespace-pre-wrap">{n[k]}</p>
             </div>
           ))}
         </div>
       )}
       {lead.notes_raw && (
-        <details className="mt-4 border-t border-border pt-3 text-xs" open={parts.length === 0}>
-          <summary className="cursor-pointer text-[10px] uppercase tracking-widest text-muted-foreground">Original notes</summary>
+        <details className="mt-4 border-t border-border pt-3 text-sm" open={parts.length === 0}>
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Original notes</summary>
           <p className="mt-2 whitespace-pre-wrap leading-relaxed" data-testid="lead-notes">
             {lead.notes_raw}
           </p>

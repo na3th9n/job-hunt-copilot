@@ -10,15 +10,11 @@ import { Nav } from "./nav";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-48 shrink-0 flex-col border-r border-border p-4">
-        <div className="mb-8 font-serif text-xl font-black leading-tight">
-          Job Hunt
-          <br />
-          Copilot
-        </div>
+      <aside className="sticky top-0 flex h-screen w-52 shrink-0 flex-col border-r border-border p-4">
+        <div className="mb-6 font-semibold">Job Hunt Copilot</div>
         <Nav />
-        <div className="mt-auto space-y-2 text-xs">
-          <Suspense fallback={<div className="h-4 w-24 animate-pulse bg-accent" />}>
+        <div className="mt-auto space-y-2 text-sm">
+          <Suspense fallback={<div className="h-4 w-24 animate-pulse rounded bg-accent" />}>
             <UserBox />
           </Suspense>
           <form action="/auth/signout" method="post">
@@ -35,10 +31,10 @@ async function UserBox() {
   const user = await getCurrentUser();
   return (
     <>
-      <div data-testid="user-name" className="truncate text-foreground">
+      <div data-testid="user-name" className="truncate font-medium">
         {user.name}
       </div>
-      {user.isAdmin && <div className="text-muted-foreground">Admin</div>}
+      {user.isAdmin && <div className="text-xs text-muted-foreground">Admin</div>}
     </>
   );
 }

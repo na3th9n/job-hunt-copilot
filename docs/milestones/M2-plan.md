@@ -5,7 +5,7 @@
 
 ## Review card
 
-- **At the end you can:** upload your three Sheet tabs as CSVs, check a preview, import them, then triage leads and browse applications in the new dark serif + monospace look, with the keyboard.
+- **At the end you can:** upload your three Sheet tabs as CSVs, check a preview, import them, then triage leads and browse applications with the keyboard.
 - **Faster clicks:** pages show a skeleton instantly instead of freezing for half a second.
 - 🟥 **Decide:** say "go" (or tell me what to change).
 - 🟥 **Your QA at the end:** about 25 min, checklist below. You'll need CSV exports of the Jobs, Job leads and Outreach tabs.
@@ -18,7 +18,7 @@
 
 | # | Piece | Plain English |
 |---|---|---|
-| 1 | New look | shadcn/ui components themed to D14: dark page, serif titles, monospace body, outlined buttons, boxed rows. Applied to every page, sign-in included. |
+| 1 | New look | shadcn/ui components themed to D14 (later changed to M1's plain look; see [[M2-report]]). |
 | 2 | Click-lag fix | Instant loading skeleton on every app page; a faster sign-in check (reads the login token locally instead of asking Supabase each click); one database call for "allowed + admin" instead of two. |
 | 3 | Import page | Upload a CSV per tab → preview (counts: new / already imported / can't read, with the reason for each bad row) → Import. Follows spec §8: trims "Referred ", splits `||` notes, parses M/D/YYYY dates, keeps the raw notes text. Importing the same file twice adds nothing. |
 | 4 | Leads view | Dense table; filter by status, track, location, source, priority; sort any column. Side panel with notes and link. Quick actions Skip / Hold / Mark applied, by button or key (j/k, s, h, a). |
@@ -41,7 +41,7 @@
 **Your hands-on QA (on the live URL, after deploy):**
 
 1. [ ] Click between Leads, Applications, Runs and Settings: each click responds at once (a skeleton or the page), with no freeze.
-2. [ ] The app looks like D14: dark, serif page titles, monospace text, outlined buttons.
+2. [ ] The app looks like D14 (now: M1's plain look).
 3. [ ] Export the Jobs, Job leads and Outreach tabs as CSV and upload each on the Import page. The preview counts match the row counts in your Sheet (minus any rows listed as unreadable, with reasons that make sense).
 4. [ ] Import all three. Upload one again: the preview says 0 new.
 5. [ ] Spot-check 10 applications: right company, position, date, status and notes.

@@ -13,13 +13,13 @@ export function FilterSelect({
   options: Array<{ value: string; label: string }>;
 }) {
   return (
-    <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+    <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
       {label}
       <select
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-7 max-w-44 border border-border bg-background px-1.5 text-xs text-foreground outline-none hover:border-foreground/40 focus:border-highlight"
+        className="h-8 max-w-44 rounded-md border border-border bg-background px-2 text-sm text-foreground outline-none focus:border-highlight"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -40,7 +40,7 @@ export function SearchBox({ value, onChange, id }: { value: string; onChange: (v
       onChange={(e) => onChange(e.target.value)}
       placeholder="Search  /"
       aria-label="Search"
-      className="h-7 w-48 border border-border bg-background px-2 text-xs outline-none placeholder:text-muted-foreground hover:border-foreground/40 focus:border-highlight"
+      className="h-8 w-52 rounded-md border border-border bg-background px-2 text-sm outline-none placeholder:text-muted-foreground focus:border-highlight"
     />
   );
 }

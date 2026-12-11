@@ -97,9 +97,10 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 ## D14. UI direction (spec §10.2, was O1)
 
 - **Date:** 2026-12-11 (start of Milestone 2)
-- **Chose:** Linear's way of working, in Nathan's own look. A dense table with a detail side panel and keyboard shortcuts for triage (j/k to move, s = Skip, h = Hold, a = Mark applied). Dark page, big bold serif page titles, monospace for everything else, thin outlined buttons and boxed rows. Desktop first; it should still be usable on a phone, but isn't designed for it.
-- **Considered:** Linear's plain sans-serif look; a card / kanban board; mobile-first.
-- **Why:** Triaging dozens of leads a day is fastest in a dense table with the keyboard. The serif + monospace style is the look Nathan said he liked.
+- **Chose:** Linear's way of working: a dense table with a detail side panel and keyboard shortcuts for triage (j/k to move, s = Skip, h = Hold, a = Mark applied). The look is Milestone 1's plain style: the system font, soft grey borders, rounded buttons, and light or dark following the computer's setting. Desktop first; it should still be usable on a phone, but isn't designed for it.
+- **Considered:** a dark page with big serif titles and monospace text (built first, then dropped: Nathan found it "too techy" once he saw it); Linear's own dark look; a card / kanban board; mobile-first.
+- **Why:** Triaging dozens of leads a day is fastest in a dense table with the keyboard. Nathan preferred M1's plain look after trying the serif + monospace one.
+- **Updated:** 2026-12-11, same day: look changed from serif + monospace to M1's plain style.
 
 ## D15. Cache Components on (revisits D11)
 

@@ -14,16 +14,14 @@ const LINKS = [
 export function Nav() {
   const path = usePathname();
   return (
-    <nav className="flex flex-col gap-px">
+    <nav className="flex flex-col gap-1 text-sm">
       {LINKS.map((l) => {
         const active = path.startsWith(l.href);
         return (
           <Link
             key={l.href}
             href={l.href}
-            className={`border-l-2 px-2 py-1.5 ${
-              active ? "border-highlight bg-accent text-foreground" : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
-            }`}
+            className={`rounded px-2 py-1 ${active ? "bg-accent font-medium" : "hover:bg-accent/60"}`}
           >
             {l.label}
           </Link>

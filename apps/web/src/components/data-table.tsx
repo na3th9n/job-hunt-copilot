@@ -60,8 +60,8 @@ export function DataTable<T extends { id: string }>({
   }, [selectedId]);
 
   return (
-    <div className="border border-border">
-      <table className="w-full border-collapse text-xs" data-testid="data-table" data-hydrated={hydrated || undefined}>
+    <div className="overflow-hidden rounded-md border border-border">
+      <table className="w-full border-collapse text-sm" data-testid="data-table" data-hydrated={hydrated || undefined}>
         <thead className="sticky top-0 z-10 bg-background">
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id} className="border-b border-border">
@@ -71,11 +71,11 @@ export function DataTable<T extends { id: string }>({
                   <th
                     key={h.id}
                     style={{ width: h.column.columnDef.size }}
-                    className="h-8 px-2 text-left font-medium uppercase tracking-wide text-muted-foreground"
+                    className="h-9 px-3 text-left text-xs font-medium text-muted-foreground"
                     aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                   >
                     {h.column.getCanSort() ? (
-                      <button className="flex items-center gap-1 uppercase hover:text-foreground" onClick={h.column.getToggleSortingHandler()}>
+                      <button className="flex items-center gap-1 hover:text-foreground" onClick={h.column.getToggleSortingHandler()}>
                         {flexRender(h.column.columnDef.header, h.getContext())}
                         <span className="w-2">{sorted === "asc" ? "↑" : sorted === "desc" ? "↓" : ""}</span>
                       </button>
@@ -91,7 +91,7 @@ export function DataTable<T extends { id: string }>({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-2 py-8 text-center text-muted-foreground">
+              <td colSpan={columns.length} className="px-3 py-8 text-center text-muted-foreground">
                 {empty}
               </td>
             </tr>
@@ -106,12 +106,12 @@ export function DataTable<T extends { id: string }>({
                   data-testid="row"
                   onClick={() => onSelect(row.id)}
                   className={cn(
-                    "h-8 cursor-default border-b border-border last:border-b-0",
-                    selected ? "bg-accent outline outline-1 -outline-offset-1 outline-highlight/70" : "hover:bg-card",
+                    "h-9 cursor-default border-b border-border last:border-b-0",
+                    selected ? "bg-accent shadow-[inset_2px_0_0_var(--highlight)]" : "hover:bg-accent/50",
                   )}
                 >
                   {row.getVisibleCells().map((c) => (
-                    <td key={c.id} className="max-w-0 truncate px-2">
+                    <td key={c.id} className="max-w-0 truncate px-3">
                       {flexRender(c.column.columnDef.cell, c.getContext())}
                     </td>
                   ))}
@@ -127,5 +127,5 @@ export function DataTable<T extends { id: string }>({
 
 /** Keyboard hint, e.g. <Kbd>s</Kbd>. */
 export function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="border border-border px-1 text-[10px] leading-4 text-muted-foreground">{children}</kbd>;
+  return <kbd className="rounded border border-border px-1 font-sans text-[11px] leading-4 text-muted-foreground">{children}</kbd>;
 }

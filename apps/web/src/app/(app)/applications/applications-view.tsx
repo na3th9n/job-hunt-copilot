@@ -214,11 +214,11 @@ function ApplicationPanel({
   ].sort((a, b) => a.at.localeCompare(b.at));
 
   return (
-    <aside className="w-full shrink-0 border border-border bg-card p-4 lg:sticky lg:top-4 lg:w-[380px]" data-testid="side-panel" aria-label="Application details">
+    <aside className="w-full shrink-0 rounded-md border border-border bg-card p-4 lg:sticky lg:top-4 lg:w-[380px]" data-testid="side-panel" aria-label="Application details">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-xs text-muted-foreground">{app.company_name}</div>
-          <h2 className="mt-1 font-serif text-2xl font-bold leading-tight">{app.position}</h2>
+          <h2 className="mt-1 text-base font-semibold leading-snug">{app.position}</h2>
         </div>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close panel">
           ✕
@@ -229,7 +229,7 @@ function ApplicationPanel({
       </div>
 
       <div className="mt-5 border-t border-border pt-4">
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Timeline</div>
+        <div className="text-xs font-medium text-muted-foreground">Timeline</div>
         {timeline.length === 0 ? (
           <p className="mt-2 text-xs text-muted-foreground">No dated events yet. Email tracking (Milestone 6) will add them.</p>
         ) : (
@@ -244,7 +244,7 @@ function ApplicationPanel({
       </div>
 
       <div className="mt-5 border-t border-border pt-4">
-        <label htmlFor="app-notes" className="text-[10px] uppercase tracking-widest text-muted-foreground">
+        <label htmlFor="app-notes" className="text-xs font-medium text-muted-foreground">
           Notes
         </label>
         <textarea
@@ -258,7 +258,7 @@ function ApplicationPanel({
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
           }}
           rows={6}
-          className="mt-2 w-full resize-y border border-border bg-background p-2 text-xs leading-relaxed outline-none focus:border-highlight"
+          className="mt-2 w-full resize-y rounded-md border border-border bg-background p-2 text-sm leading-relaxed outline-none focus:border-highlight"
         />
         <div className="mt-2 flex items-center gap-3">
           <Button size="sm" onClick={save} disabled={!dirty || pending}>

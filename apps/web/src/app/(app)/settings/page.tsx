@@ -44,9 +44,9 @@ async function SettingsPageContent() {
           No profile yet.
         </p>
       ) : (
-        <section className="border border-border" data-testid="profile">
-          <h2 className="border-b border-border px-4 py-3 font-serif text-2xl font-bold">{profile.name ?? "Profile"}</h2>
-          <dl className="grid grid-cols-[160px_1fr] text-xs">
+        <section className="overflow-hidden rounded-md border border-border" data-testid="profile">
+          <h2 className="border-b border-border px-4 py-3 text-base font-semibold">{profile.name ?? "Profile"}</h2>
+          <dl className="grid grid-cols-[170px_1fr] text-sm">
             <Row label="School">{profile.school}</Row>
             <Row label="Graduates">
               {profile.grad_date &&

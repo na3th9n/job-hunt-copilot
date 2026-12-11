@@ -15,6 +15,7 @@ Last updated: 2026-12-11
 
 ## Recent changes
 
+- 2026-12-11: Look changed back to Milestone 1's plain style, at your request (D14 updated). Table, side panel and shortcuts stay.
 - 2026-12-11: Milestone 2 built and tested locally. What changed:
   - New: [[M2-report]] (review card + your QA checklist).
   - [[DECISIONS]]: added D15 (Cache Components on).

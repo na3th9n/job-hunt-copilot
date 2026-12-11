@@ -7,7 +7,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-8 p-6">
       <div>
-        <h1 className="font-serif text-6xl font-black leading-[0.95] tracking-tight">
+        <h1 className="text-2xl font-semibold">
           Job Hunt
           <br />
           Copilot
