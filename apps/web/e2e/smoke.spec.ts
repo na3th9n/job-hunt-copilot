@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./auth";
+import { createClient } from "@supabase/supabase-js";
 import { E2E_USERS } from "./global-setup";
+import { localSupabase } from "./local-env.mjs";
 
 test("signed-out visitors are sent to sign-in", async ({ page }) => {
   await page.goto("/runs");
@@ -39,4 +41,32 @@ test("sign out returns to the sign-in page", async ({ page, context }) => {
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/leads");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("a run's progress appears live, without a refresh", async ({ page, context }) => {
+  // Act as the background job: write a run row and then update it, straight in the database.
+  const local = localSupabase();
+  const admin = createClient(local.url, local.secretKey, { auth: { persistSession: false } });
+  const { data: users } = await admin.auth.admin.listUsers();
+  const userId = users.users.find((u) => u.email === E2E_USERS.allowed.email)!.id;
+  await admin.from("runs").delete().eq("user_id", userId);
+
+  await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
+  await page.goto("/runs");
+  await expect(page.getByTestId("live-status")).toHaveText("● Live", { timeout: 15_000 });
+
+  const summary = `Live check ${Date.now()}`;
+  const { data: run, error } = await admin
+    .from("runs")
+    .insert({ user_id: userId, type: "test", status: "running", steps: [{ name: "Start", status: "running", at: null }] })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  await expect(page.getByTestId("run-status")).toHaveText("running", { timeout: 10_000 });
+
+  await admin.from("runs").update({ status: "succeeded", summary }).eq("id", run!.id);
+  await expect(page.getByText(summary)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("run-status")).toHaveText("succeeded");
+
+  await admin.from("runs").delete().eq("id", run!.id);
 });
