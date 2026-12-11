@@ -8,7 +8,12 @@ export function SignInButton() {
     setBusy(true);
     await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        // Always show Google's account picker, so you can switch accounts even
+        // while the browser is still signed in to Google.
+        queryParams: { prompt: "select_account" },
+      },
     });
   }
   return (
