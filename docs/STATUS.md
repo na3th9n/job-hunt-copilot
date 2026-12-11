@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-11
 
-**Current milestone:** 2 (Import + Leads & Applications views) is built and tested locally. Waiting for Nathan's OK to deploy, then his QA. Milestone 1 ✅ signed off 2026-12-11.
+**Current milestone:** 2 (Import + Leads & Applications views) is deployed, CI green. Waiting for Nathan's QA. Milestone 1 ✅ signed off 2026-12-11.
 
 ## What works
 
@@ -19,12 +19,12 @@ Last updated: 2026-12-11
 
 | Suite | Count | State |
 |---|---|---|
-| Unit (importer, schema lists, job logic) | 47 | ✅ local |
-| Database: RLS isolation, import, job tests (local Supabase) | 125 | ✅ local |
-| Playwright browser tests | 11 | ✅ local |
-| Secret scan test | 6 checks | ✅ local |
-| CI on GitHub | 3 jobs | ⏳ runs on push |
+| Unit (importer, schema lists, job logic) | 47 | ✅ local + CI |
+| Database: RLS isolation, import, job tests (local Supabase) | 125 | ✅ local + CI |
+| Playwright browser tests | 11 | ✅ local + CI |
+| Secret scan test | 6 checks | ✅ local + CI |
+| CI on GitHub | 3 jobs | ✅ green |
 
 ## Next
 
-Deploy M2 (after Nathan's OK), Nathan's QA, then Milestone 3: profile editor, API key, search configs.
+Nathan's M2 QA, then Milestone 3: profile editor, API key, search configs.

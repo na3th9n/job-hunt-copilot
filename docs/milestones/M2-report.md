@@ -1,13 +1,14 @@
 # Milestone 2: Import + Leads & Applications views (report)
 
 **Dates:** 2026-12-11 → 2026-12-11
-**Status:** Built and tested locally. Waiting for your OK to deploy, then your QA.
+**Status:** Deployed 2026-12-11 (https://job-hunt-copilot-theta.vercel.app), CI green. Waiting for Nathan's QA.
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** upload your Sheet's three tabs on **Import** (preview first, nothing saved until you press Import), then triage **Leads** with the keyboard and browse **Applications** with a side panel. The look is M1's plain style, as you asked (D14).
 - **Faster clicks:** every page shows its frame instantly, and the sign-in check went from 3 trips to the database to 1.
-- 🟥 **Decide:** OK to update the live database, fill in your profile there, and push to `main` (which deploys)?
+- ✅ **Deployed:** live database updated, your profile filled in, pushed to `main`; CI green (3/3 jobs), Vercel live.
+- 🟥 **Decide:** nothing.
 - 🟥 **Test:** the QA checklist below, after the deploy (about 25 min). You'll need CSV exports of Jobs, Job leads and Outreach.
 - 🟨 **Risks:** your real Sheet may have status words I haven't seen. They show up as "can't read" rows with the reason; tell me and I'll add them.
 - 🟨 **Database:** small additions only (diagram below).
@@ -55,6 +56,7 @@ All test CSVs are made up (`packages/core/test/fixtures`). Your real exports nev
 - **Found and fixed:** with Cache Components on, the login-token check read the clock while the page was being pre-built. The sign-in check now marks itself as per-request.
 - Measured one trip to the hosted database from here: about 0.1–0.5 s. The old sign-in check made 3 of those per click; it now makes 1.
 - Production build: every app page shows as "partially pre-built" (◐).
+- Deploy: applied migration 0003 to the hosted database (checked the new columns are there and `my_access()` is closed to signed-out visitors), seeded your profile and 5 tracks there, pushed to `main`. CI passed all 3 jobs; Vercel deployed; the live sign-in page loads and signed-out visitors are redirected to it. I can't sign in with your Google account, so the signed-in pages on the live site are first checked in your QA.
 - **Not done:** rendering the changed Mermaid diagrams. Both ways I tried (the Mermaid command-line tool through your Chrome, and opening a local test page) were blocked by my safety settings. The diagrams use the same syntax as the M1 ones, which did render. 🟨 Please glance at the diagram below and in [[DATABASE]] in Obsidian and tell me if one doesn't draw.
 
 ## Nathan's hands-on QA (required)

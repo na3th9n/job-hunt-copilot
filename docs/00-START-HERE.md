@@ -7,7 +7,7 @@ Last updated: 2026-12-11
 
 ## 🟥 Needs you
 
-1. **Milestone 2 is built.** Say OK in the M2 session to update the live database, fill in your profile there, and deploy. Then do the QA checklist in [[M2-report]] (about 25 min).
+1. **Milestone 2 QA:** it's live. Do the checklist in [[M2-report]] on https://job-hunt-copilot-theta.vercel.app (about 25 min), then tick the sign-off. You'll need CSV exports of the Jobs, Job leads and Outreach tabs.
 
 ## 🟨 Worth a glance
 
@@ -15,6 +15,7 @@ Last updated: 2026-12-11
 
 ## Recent changes
 
+- 2026-12-11: Milestone 2 deployed (CI green). Your profile is filled in on the live site.
 - 2026-12-11: Look changed back to Milestone 1's plain style, at your request (D14 updated). Table, side panel and shortcuts stay.
 - 2026-12-11: Milestone 2 built and tested locally. What changed:
   - New: [[M2-report]] (review card + your QA checklist).
