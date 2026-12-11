@@ -70,3 +70,24 @@ test("a run's progress appears live, without a refresh", async ({ page, context 
 
   await admin.from("runs").delete().eq("id", run!.id);
 });
+
+test.describe("in another time zone", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+
+  test("run times show in the viewer's time zone after a refresh", async ({ page, context }) => {
+    const local = localSupabase();
+    const admin = createClient(local.url, local.secretKey, { auth: { persistSession: false } });
+    const { data: users } = await admin.auth.admin.listUsers();
+    const userId = users.users.find((u) => u.email === E2E_USERS.allowed.email)!.id;
+    await admin.from("runs").delete().eq("user_id", userId);
+    const createdAt = "2026-06-15T18:30:00.000Z"; // 11:30 AM in Los Angeles, 6:30 PM UTC
+    await admin.from("runs").insert({ user_id: userId, type: "test", status: "succeeded", created_at: createdAt });
+
+    await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
+    await page.goto("/runs");
+    const expected = await page.evaluate((iso) => new Date(iso).toLocaleString(), createdAt);
+    expect(expected).toContain("11:30");
+    await expect(page.getByTestId("run-time")).toHaveText(expected);
+    await admin.from("runs").delete().eq("user_id", userId);
+  });
+});

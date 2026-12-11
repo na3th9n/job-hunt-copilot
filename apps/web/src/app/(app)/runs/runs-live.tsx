@@ -2,6 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import type { RunError, RunStatus, RunStep } from "@jhc/shared";
 import { createClient } from "@/lib/supabase/client";
+import { LocalTime } from "@/components/local-time";
 import { startTestRun } from "./actions";
 
 export type RunRow = {
@@ -117,9 +118,8 @@ export function RunsLive({ userId, initialRuns }: { userId: string; initialRuns:
                   {run.status}
                 </span>
               </div>
-              <div className="mt-1 text-xs text-neutral-500" suppressHydrationWarning>
-                {/* Server (UTC) and browser (local time) format this differently. */}
-                {new Date(run.created_at).toLocaleString()}
+              <div className="mt-1 text-xs text-neutral-500" data-testid="run-time">
+                <LocalTime iso={run.created_at} />
               </div>
               {run.steps.length > 0 && (
                 <ol className="mt-2 space-y-0.5 text-sm">
