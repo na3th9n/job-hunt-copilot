@@ -94,6 +94,13 @@ Newest at the bottom. Source of the questions: spec §10.
 
 Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [Trigger.dev pricing](https://trigger.dev/pricing), [Trigger.dev limits](https://trigger.dev/docs/limits), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Vercel function limits](https://vercel.com/docs/functions/limitations).
 
+## D14. Claude GitHub bot; branch protection later (2026-12-11)
+
+- **Decided:** The Claude GitHub bot (`.github/workflows/claude.yml`) is on. Writing `@claude` in an issue or PR comment makes Claude open a PR. It never merges. Only the repo owner can trigger it, and it uses Nathan's own Claude plan through the `CLAUDE_CODE_OAUTH_TOKEN` repo secret (it expires after a year: renew around 2027-12).
+- **Deferred:** No branch protection on `main` for now. Nathan is the only collaborator, and requiring PRs would slow development down.
+- **TODO:** Turn on "Require a pull request before merging" for `main` in Milestone 10, before any friend gets access.
+- **Watch:** Read any PR that touches `.github/workflows/` carefully before merging, because workflows on `main` go live immediately.
+
 ---
 
 ## Still open
