@@ -94,19 +94,23 @@ Newest at the bottom. Source of the questions: spec §10.
 
 Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [Trigger.dev pricing](https://trigger.dev/pricing), [Trigger.dev limits](https://trigger.dev/docs/limits), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Vercel function limits](https://vercel.com/docs/functions/limitations).
 
+## D14. UI direction (spec §10.2, was O1)
+
+- **Date:** 2026-12-11 (start of Milestone 2)
+- **Chose:** Linear's way of working, in Nathan's own look. A dense table with a detail side panel and keyboard shortcuts for triage (j/k to move, s = Skip, h = Hold, a = Mark applied). Dark page, big bold serif page titles, monospace for everything else, thin outlined buttons and boxed rows. Desktop first; it should still be usable on a phone, but isn't designed for it.
+- **Considered:** Linear's plain sans-serif look; a card / kanban board; mobile-first.
+- **Why:** Triaging dozens of leads a day is fastest in a dense table with the keyboard. The serif + monospace style is the look Nathan said he liked.
+
+## D15. Cache Components on (revisits D11)
+
+- **Date:** 2026-12-11 (Milestone 2)
+- **Chose:** Next.js Cache Components and Partial Prefetching switched **on**. Each app page's frame (sidebar, title, loading outline) is pre-built and shown instantly; your data streams in a moment later.
+- **Considered:** Keeping it off and relying on the loading outline alone.
+- **Why:** Now that real pages exist, the frame is worth pre-building, and the build checks that slow data never blocks a page. The cost is one pattern every page must follow (data inside a `<Suspense>` placeholder), which the build enforces.
+
 ---
 
 ## Still open
-
-### O1. UI direction (spec §10.2)
-
-Nathan wanted to see Linear first (https://linear.app) before choosing between:
-
-- **Dense desktop table + keyboard shortcuts** (Linear-style): compact rows, a detail side panel, keyboard triage, dark mode.
-- **Card / kanban board:** roomier cards that you drag between status columns.
-- **Mobile-first.**
-
-**Needed by:** the start of Milestone 2, the first milestone with real screens. Milestone 1 only has sign-in and an empty shell.
 
 ### O2. How outreach contacts are found (spec §10.7)
 

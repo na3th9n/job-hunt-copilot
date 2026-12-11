@@ -1,10 +1,20 @@
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { RunsLive, type RunRow } from "./runs-live";
 
 export const metadata = { title: "Runs · Job Hunt Copilot" };
 
-export default async function RunsPage() {
+export default function RunsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <RunsPageContent />
+    </Suspense>
+  );
+}
+
+async function RunsPageContent() {
   const user = await getCurrentUser();
   const supabase = await createClient();
   const { data } = await supabase

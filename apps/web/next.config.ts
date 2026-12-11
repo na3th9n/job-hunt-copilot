@@ -7,10 +7,14 @@ import path from "node:path";
 loadEnvConfig(path.resolve(__dirname, "../.."));
 
 const nextConfig: NextConfig = {
-  // Cache Components is off for M1: every page reads the session. Revisit in M2 (see DECISIONS D11).
-  cacheComponents: false,
+  // Cache Components on (M2, DECISIONS D11): each page's frame (sidebar, title,
+  // loading skeleton) is pre-built and shown instantly; signed-in data streams in.
+  cacheComponents: true,
+  partialPrefetching: true,
   // The e2e tests build into a separate folder so they never clobber a dev build.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // CSV uploads go through server actions; the Sheet exports can be over the 1 MB default.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   transpilePackages: ["@jhc/core", "@jhc/shared"],
   turbopack: {
     root: path.resolve(__dirname, "../.."),

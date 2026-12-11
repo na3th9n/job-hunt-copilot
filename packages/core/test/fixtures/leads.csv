@@ -1,0 +1,9 @@
+Priority,Company,Role,Location,Track,Posted,Company & outreach notes,Link,Status
+1,Acme Robotics,Software Engineer New Grad,New York,Full-stack,1/10/2026,WHAT: robots for warehouses || SIZE: 200 people || OUTREACH: founder is active on LinkedIn,https://example.com/acme,Not applied
+2,↳,Frontend Engineer,San Francisco,Frontend,2d,"WHAT: same company, frontend team",https://example.com/acme-fe,Skipped
+3,Initech,Backend Engineer,Toronto,Backend,,Just a plain note,https://example.com/initech,Pending
+P1,Globex,Product Engineer,Remote,Product,,,https://example.com/globex,
+5,Hooli,SWE,NYC,,,,https://example.com/hooli,Applied
+1,Umbrella,SWE,NYC,,,,https://example.com/umb,Archived
+1,Acme Robotics,Software Engineer New Grad,New York,Full-stack,,dup,https://example.com/acme,Not applied
+,,,,,,,,

@@ -2,7 +2,7 @@
 
 How the data is organised: which tables exist, what each one holds, and how they connect.
 
-Last updated: 2026-12-11 (Milestone 1). Source of truth: `packages/db/src/schema.ts`.
+Last updated: 2026-12-11 (Milestone 2). Source of truth: `packages/db/src/schema.ts`.
 
 ## The diagrams
 
@@ -42,10 +42,12 @@ erDiagram
         uuid id PK
         uuid company_id FK
         text role_title
-        enum source "simplify, yc, ats, web..."
+        enum source "simplify, yc, ats, web, import..."
         enum status "not_applied, applied, skipped..."
         numeric score
         int priority_band "1, 2 or 3"
+        jsonb notes "what, size, outreach, caveats"
+        text notes_raw "original notes text (M2)"
         text dedupe_key "company + role + location"
     }
     APPLICATIONS {
@@ -54,6 +56,7 @@ erDiagram
         text position
         date date_applied
         text status FK
+        text dedupe_key "company + position + date (M2)"
     }
     APPLICATION_STATUSES {
         text key PK "applied, oa, interview..."
@@ -85,18 +88,22 @@ erDiagram
     CONTACTS {
         uuid id PK
         uuid company_id FK
+        text company_name "as written (M2)"
         text name
         enum contact_type "founder, engineer, alum..."
         text linkedin_url
+        text dedupe_key "company + name (M2)"
     }
     OUTREACH {
         uuid id PK
         uuid contact_id FK
         uuid lead_id FK "optional"
         uuid application_id FK "optional"
+        text role_title "role it's about (M2)"
         enum channel "linkedin, email..."
         enum status "drafted, sent, replied..."
         date follow_up_due
+        text dedupe_key "company + name + channel + role (M2)"
     }
     LEADS {
         uuid id PK
@@ -178,4 +185,5 @@ These hang directly off your sign-in account and don't link to other tables:
 - **Leads and applications are separate.** A lead is a job you *might* apply to. An application is one you *did*. An application may come from a lead, or be added directly (for example, found in your Gmail).
 - **Statuses are data, not code** (decision D6). Application statuses live in their own table, so adding one, like "Take-home", doesn't need a code change.
 - **Nothing private is stored in full.** Email events keep only the Gmail message id and a short summary, never the email itself.
-- **Duplicates are blocked.** Each lead has a `dedupe_key` (company + role + location), and the database refuses a second lead with the same key for the same user.
+- **Duplicates are blocked.** Leads, applications, contacts and outreach each have a `dedupe_key` (for a lead: company + role + location), and the database refuses a second row with the same key for the same user. That's why importing your Sheet twice adds nothing. Rows created without a key (later, from Gmail) are allowed.
+- **Companies are stored by name for now.** Imported rows keep the company name as written (`company_name`). Linking them to the shared `companies` table comes with the lead pipeline (Milestone 4).

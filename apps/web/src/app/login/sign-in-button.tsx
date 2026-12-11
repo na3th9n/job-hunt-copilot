@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
 
 export function SignInButton() {
   const [busy, setBusy] = useState(false);
@@ -17,12 +18,8 @@ export function SignInButton() {
     });
   }
   return (
-    <button
-      onClick={signIn}
-      disabled={busy}
-      className="rounded-md bg-neutral-900 px-4 py-2 text-white hover:bg-neutral-700 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-    >
+    <Button size="lg" onClick={signIn} disabled={busy} className="self-start">
       {busy ? "Redirecting…" : "Sign in with Google"}
-    </button>
+    </Button>
   );
 }

@@ -20,7 +20,8 @@
     "db:generate": "pnpm --filter @jhc/db generate",
     "db:migrate": "pnpm --filter @jhc/db migrate",
     "db:seed-admin": "pnpm --filter @jhc/db seed-admin",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "db:seed-profile": "pnpm --filter @jhc/db seed-profile"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

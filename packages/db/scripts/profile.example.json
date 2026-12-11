@@ -1,0 +1,20 @@
+{
+  "name": "Alex Example",
+  "school": "Example University, BSc Computer Science",
+  "gradDate": "2026-06-01",
+  "visaNotes": "Example: citizen of country X; needs sponsorship in country Y.",
+  "strengths": ["Product-minded full-stack engineer"],
+  "stack": ["TypeScript", "React", "Node", "Python"],
+  "proofPoints": [
+    { "name": "Internship at Example Co", "oneLiner": "Built a dashboard used by 50 teams", "whenToUse": "Product / full-stack roles" }
+  ],
+  "targetLocations": ["New York", "San Francisco", "Remote"],
+  "excludedIndustries": ["Defense"],
+  "excludedCompanies": ["Example Corp"],
+  "startDateConstraints": null,
+  "outreachStrategy": { "style": "Short and direct; concrete over generic." },
+  "tracks": [
+    { "key": "full_stack", "label": "Full-stack" },
+    { "key": "frontend", "label": "Frontend" }
+  ]
+}

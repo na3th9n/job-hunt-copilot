@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run test/unit",
-    "test:db": "vitest run test/db"
+    "test:db": "vitest run test/db",
+    "seed-profile": "tsx scripts/seed-profile.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

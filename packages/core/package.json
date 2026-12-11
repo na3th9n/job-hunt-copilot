@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./labels": "./src/import/labels.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -14,10 +15,12 @@
   },
   "dependencies": {
     "@jhc/shared": "workspace:*",
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "papaparse": "^5.7.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.5.2",
     "postgres": "^4.3.0"
   }
 }

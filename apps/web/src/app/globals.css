@@ -1,19 +1,68 @@
 @import "tailwindcss";
 
+/* shadcn components use dark: variants; the app is always dark (html has class "dark"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Look (DECISIONS D14): dark page, big bold serif page titles, monospace for
+ * everything else, thin outlined buttons, boxed rows. One theme only (dark).
+ * Colour names follow shadcn/ui, so its components pick them up.
+ */
+
+@theme inline {
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: var(--font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-highlight: var(--highlight);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--highlight);
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #0c0c0b;
+  --foreground: #ecebe4;
+  --card: #121211;
+  --muted: #1b1b19;
+  --muted-foreground: #8d8c84;
+  --accent: #1f1f1c;
+  --border: #2e2e2a;
+  --highlight: #e3b55b;
+  --destructive: #e0645a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  body {
+    @apply bg-background text-foreground font-mono;
+    font-size: 13px;
+    font-feature-settings: "calt" 0;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--highlight) 35%, transparent);
+  }
 }

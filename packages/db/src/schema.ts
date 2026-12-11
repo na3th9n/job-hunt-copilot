@@ -49,6 +49,7 @@ export const leadSource = pgEnum("lead_source", [
   "web",
   "extension",
   "manual",
+  "import",
 ]);
 export const leadStatus = pgEnum("lead_status", [
   "not_applied",
@@ -238,6 +239,8 @@ export const leads = pgTable(
     compRange: text("comp_range"),
     /** { what, size, outreach, caveats } */
     notes: jsonb("notes").notNull().default(sql`'{}'::jsonb`),
+    /** The original notes text, kept as-is (e.g. from the Sheet import). */
+    notesRaw: text("notes_raw"),
     score: numeric("score", { precision: 6, scale: 2 }),
     scoreBreakdown: jsonb("score_breakdown").notNull().default(sql`'{}'::jsonb`),
     priorityBand: smallint("priority_band"),
@@ -269,10 +272,13 @@ export const applications = pgTable(
       .references(() => applicationStatuses.key),
     notes: text("notes"),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true }),
+    /** Normalized company + position + date applied. Stops re-imports from duplicating rows. */
+    dedupeKey: text("dedupe_key"),
     createdAt: createdAt(),
   },
   (t) => [
     unique("applications_id_user_id_key").on(t.id, t.userId),
+    unique("applications_user_dedupe_key").on(t.userId, t.dedupeKey),
     foreignKey({ columns: [t.leadId, t.userId], foreignColumns: [leads.id, leads.userId] }),
     index().on(t.userId, t.status),
   ],
@@ -307,15 +313,21 @@ export const contacts = pgTable(
     id: id(),
     userId: userId(),
     companyId: uuid("company_id").references(() => companies.id, { onDelete: "set null" }),
+    companyName: text("company_name"),
     name: text("name").notNull(),
     title: text("title"),
     contactType: contactType("contact_type").notNull().default("other"),
     linkedinUrl: text("linkedin_url"),
     email: text("email"),
     source: text("source"),
+    /** Normalized company + name. Stops re-imports from duplicating contacts. */
+    dedupeKey: text("dedupe_key"),
     createdAt: createdAt(),
   },
-  (t) => [unique("contacts_id_user_id_key").on(t.id, t.userId)],
+  (t) => [
+    unique("contacts_id_user_id_key").on(t.id, t.userId),
+    unique("contacts_user_dedupe_key").on(t.userId, t.dedupeKey),
+  ],
 );
 
 export const outreach = pgTable(
@@ -326,6 +338,8 @@ export const outreach = pgTable(
     contactId: uuid("contact_id").notNull(),
     leadId: uuid("lead_id"),
     applicationId: uuid("application_id"),
+    /** The role this outreach is about, as written (kept when no lead/application matches). */
+    roleTitle: text("role_title"),
     channel: outreachChannel("channel").notNull(),
     connectionNote: text("connection_note"),
     followUpMessage: text("follow_up_message"),
@@ -334,9 +348,12 @@ export const outreach = pgTable(
     dateSent: date("date_sent"),
     followUpDue: date("follow_up_due"),
     notes: text("notes"),
+    /** Normalized contact + channel + role. Stops re-imports from duplicating rows. */
+    dedupeKey: text("dedupe_key"),
     createdAt: createdAt(),
   },
   (t) => [
+    unique("outreach_user_dedupe_key").on(t.userId, t.dedupeKey),
     foreignKey({ columns: [t.contactId, t.userId], foreignColumns: [contacts.id, contacts.userId] }).onDelete(
       "cascade",
     ),

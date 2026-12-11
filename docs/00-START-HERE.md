@@ -3,11 +3,11 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-09
+Last updated: 2026-12-11
 
 ## 🟥 Needs you
 
-1. **Milestone 2 session:** it starts by settling the UI direction (O1) with you, then writes the M2 plan for your "go".
+1. **Milestone 2 is built.** Say OK in the M2 session to update the live database, fill in your profile there, and deploy. Then do the QA checklist in [[M2-report]] (about 25 min).
 
 ## 🟨 Worth a glance
 
@@ -15,6 +15,13 @@ Last updated: 2026-12-09
 
 ## Recent changes
 
+- 2026-12-11: Milestone 2 built and tested locally. What changed:
+  - New: [[M2-report]] (review card + your QA checklist).
+  - [[DECISIONS]]: added D15 (Cache Components on).
+  - [[DATABASE]]: new columns for re-import safety (diagram in the report).
+  - [[STATUS]] and [[OVERVIEW]] updated (new "How a page loads quickly" section).
+- 2026-12-11: UI direction decided (D14 in [[DECISIONS]]): Linear-style table, side panel and shortcuts, in a dark serif + monospace look. O1 removed from "Still open".
+- 2026-12-11: [[M2-plan]] written.
 - 2026-12-11: ✅ Milestone 1 signed off.
 - 2026-12-11: new [[DATABASE]] page with diagrams of every table. From now on, each milestone report shows any database changes as a diagram.
 - 2026-12-11: Trigger.dev production key added; fixed a bug where live updates didn't show in the browser; a live Test run now works end to end.

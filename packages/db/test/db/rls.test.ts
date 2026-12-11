@@ -154,6 +154,26 @@ describe("allow-list", () => {
     expect(await check(outsider)).toBe(false);
   });
 
+  it("my_access() answers allowed + admin in one call, only about the caller (M2)", async () => {
+    const check = (u: TestUser | null) => asUser(u, async (tx) => (await tx`select public.my_access() as a`)[0]!.a);
+    expect(await check(A)).toEqual({ allowed: true, admin: false });
+    expect(await check(outsider)).toEqual({ allowed: false, admin: false });
+    expect(await check(unconfirmed)).toEqual({ allowed: false, admin: false });
+    await sql`update public.allow_list set is_admin = true where email = ${B.email}`;
+    expect(await check(B)).toEqual({ allowed: true, admin: true });
+    await sql`update public.allow_list set is_admin = false where email = ${B.email}`;
+    expect(await errorAs(null, (tx) => tx`select public.my_access()`)).toMatch(/permission denied/);
+  });
+
+  it("re-import keys are unique per user, not across users (M2)", async () => {
+    const insert = (u: TestUser) => sql`
+      insert into public.applications (user_id, company_name, position, dedupe_key) values (${u.id}, 'Same', 'Role', 'same|role|')`;
+    await insert(A);
+    await insert(B);
+    await expect(insert(A)).rejects.toThrow(/applications_user_dedupe_key/);
+    await sql`delete from public.applications where dedupe_key = 'same|role|'`;
+  });
+
   it("an allow-listed email that isn't confirmed gets no access", async () => {
     await sql`insert into public.contacts (user_id, name) values (${unconfirmed.id}, 'x')`;
     const rows = await asUser(unconfirmed, (tx) => tx`select 1 from public.contacts`);

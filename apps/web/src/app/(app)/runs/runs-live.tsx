@@ -3,6 +3,8 @@ import { useEffect, useState, useTransition } from "react";
 import type { RunError, RunStatus, RunStep } from "@jhc/shared";
 import { createClient } from "@/lib/supabase/client";
 import { LocalTime } from "@/components/local-time";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { startTestRun } from "./actions";
 
 export type RunRow = {
@@ -18,11 +20,11 @@ export type RunRow = {
 };
 
 const STATUS_STYLE: Record<RunStatus, string> = {
-  queued: "bg-neutral-100 text-neutral-700",
-  running: "bg-blue-100 text-blue-800",
-  succeeded: "bg-green-100 text-green-800",
-  failed: "bg-red-100 text-red-800",
-  cancelled: "bg-neutral-100 text-neutral-500",
+  queued: "border-border text-muted-foreground",
+  running: "border-sky-400/60 text-sky-300",
+  succeeded: "border-emerald-400/60 text-emerald-300",
+  failed: "border-destructive/70 text-destructive",
+  cancelled: "border-border text-muted-foreground",
 };
 const STEP_ICON: Record<RunStep["status"], string> = { pending: "○", running: "◐", done: "●", failed: "✕" };
 
@@ -83,56 +85,53 @@ export function RunsLive({ userId, initialRuns }: { userId: string; initialRuns:
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Runs</h1>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-neutral-500" data-testid="live-status">
-            {live ? "● Live" : "○ Connecting…"}
-          </span>
-          <button
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                setError(undefined);
-                const res = await startTestRun();
-                if (res.error) setError(res.error);
-              })
-            }
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white hover:bg-neutral-700 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-          >
-            {pending ? "Starting…" : "Test run"}
-          </button>
-        </div>
-      </div>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      <PageHeader title="Runs" subtitle="Background jobs. The daily search arrives in Milestone 4; for now there's a test job.">
+        <span className="text-xs text-muted-foreground" data-testid="live-status">
+          {live ? "● Live" : "○ Connecting…"}
+        </span>
+        <Button
+          size="sm"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              setError(undefined);
+              const res = await startTestRun();
+              if (res.error) setError(res.error);
+            })
+          }
+        >
+          {pending ? "Starting…" : "Test run"}
+        </Button>
+      </PageHeader>
+      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
 
       {runs.length === 0 ? (
-        <p className="mt-6 text-sm text-neutral-500">No runs yet. Press “Test run” to start one.</p>
+        <p className="text-muted-foreground">No runs yet. Press “Test run” to start one.</p>
       ) : (
-        <ul className="mt-6 space-y-3" data-testid="runs-list">
+        <ul className="space-y-3" data-testid="runs-list">
           {runs.map((run) => (
-            <li key={run.id} className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-              <div className="flex items-center justify-between text-sm">
+            <li key={run.id} className="border border-border bg-card p-3">
+              <div className="flex items-center justify-between">
                 <span className="font-medium capitalize">{run.type} run</span>
-                <span className={`rounded px-2 py-0.5 text-xs ${STATUS_STYLE[run.status]}`} data-testid="run-status">
+                <span className={`border px-2 py-0.5 text-xs ${STATUS_STYLE[run.status]}`} data-testid="run-status">
                   {run.status}
                 </span>
               </div>
-              <div className="mt-1 text-xs text-neutral-500" data-testid="run-time">
+              <div className="mt-1 text-xs text-muted-foreground" data-testid="run-time">
                 <LocalTime iso={run.created_at} />
               </div>
               {run.steps.length > 0 && (
-                <ol className="mt-2 space-y-0.5 text-sm">
+                <ol className="mt-2 space-y-0.5">
                   {run.steps.map((s) => (
-                    <li key={s.name} className={s.status === "pending" ? "text-neutral-400" : ""}>
+                    <li key={s.name} className={s.status === "pending" ? "text-muted-foreground" : ""}>
                       {STEP_ICON[s.status]} {s.name}
                     </li>
                   ))}
                 </ol>
               )}
-              {run.summary && <p className="mt-2 text-sm">{run.summary}</p>}
+              {run.summary && <p className="mt-2">{run.summary}</p>}
               {run.errors.length > 0 && (
-                <p className="mt-1 text-sm text-red-600">{run.errors.map((e) => e.message).join("; ")}</p>
+                <p className="mt-1 text-destructive">{run.errors.map((e) => e.message).join("; ")}</p>
               )}
             </li>
           ))}
