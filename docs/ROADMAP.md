@@ -97,7 +97,7 @@ Last updated: 2026-12-09
 
 ## Milestone 10: Friends-ready + networking + company pages
 
-- **Build:** **security review** (auth, RLS, key encryption, extension permissions, no secrets or personal data in the repo); export/delete-my-data; admin page (users, allow-list, usage); onboarding a friend with zero tuning; networking mode (people to know at high-tier companies and promising startups, even with no open role); company pages; company watch-list management.
+- **Build:** **security review** (auth, RLS, key encryption, extension permissions, no secrets or personal data in the repo; **turn on branch protection for `main`**, requiring a pull request before merging, deferred until now on purpose, see D14); export/delete-my-data; admin page (users, allow-list, usage); onboarding a friend with zero tuning; networking mode (people to know at high-tier companies and promising startups, even with no open role); company pages; company watch-list management.
 - **Tests:** RLS suite re-run on every table; a full data delete leaves nothing behind; onboarding e2e for a new user.
 - **Your QA:** invite **one** friend, watch them onboard, check they can't see your data and you can't see theirs, then invite the rest.
 
