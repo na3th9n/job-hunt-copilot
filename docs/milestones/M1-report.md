@@ -8,7 +8,7 @@
 - **You can now:** sign in with Google (allow-list, you're admin), click through an empty app shell, and press **Test run** on Runs to watch a background job tick through its steps live.
 - ✅ **Pushed:** public repo https://github.com/na3th9n/job-hunt-copilot, CI green.
 - ✅ **Deployed:** web app on Vercel (https://job-hunt-copilot-theta.vercel.app), test job on Trigger.dev production.
-- 🟥 **Before QA:** add the live URL to Supabase's redirect URLs and Google's origins, and create a Trigger.dev production key (see START-HERE).
+- 🟥 **Before QA:** create a Trigger.dev production key (see START-HERE), so Test run works on the live site. Sign-in already works there.
 - 🟥 **Test:** the QA checklist below on the live URL (about 15 min), once it's deployed.
 - 🟥 **Decide:** nothing new.
 - 🟨 **Risks:** Supabase pauses after a week of no activity; Google sign-in stays in "Testing" mode (fine for now).
@@ -51,6 +51,7 @@
 - Applied the migrations to the hosted Supabase project (it was empty) and allow-listed the admin email there.
 - Built the production web app; typecheck and lint are clean.
 - Scanned all files for the first commit: no secrets, no email addresses, no Supabase/Trigger.dev project IDs.
+- Added the live URL to Supabase (Site URL + redirect URLs) and to the Google OAuth client's JavaScript origins. Signed in on the live site with Google: the shell shows the owner's name and the Admin label.
 - Deployed: Vercel builds from `main` automatically; the Trigger.dev production deploy copies `SUPABASE_URL` / `SUPABASE_SECRET_KEY` into Trigger.dev itself (`syncEnvVars` in `trigger.config.ts`). Checked the live URL: signed-out visitors are redirected to `/login`.
 - Ran the real job path locally: Trigger.dev (dev mode) picked up the job and the `runs` row moved queued → running → 4/4 steps → succeeded. This found a silent failure (updating a missing run did nothing), now fixed and tested.
 

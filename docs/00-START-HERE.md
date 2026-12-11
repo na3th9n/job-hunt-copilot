@@ -7,10 +7,8 @@ Last updated: 2026-12-09
 
 ## 🟥 Needs you
 
-1. **Supabase redirect URL** (2 min): Supabase dashboard → Authentication → URL Configuration. Set **Site URL** to `https://job-hunt-copilot-theta.vercel.app` and add `https://job-hunt-copilot-theta.vercel.app/auth/callback` and `http://localhost:3000/auth/callback` to **Redirect URLs**.
-2. **Google origin** (1 min): Google Cloud → Credentials → your OAuth client → add `https://job-hunt-copilot-theta.vercel.app` to Authorized JavaScript origins.
-3. **Trigger.dev production key** (2 min): Trigger.dev dashboard → your project → API keys → **Production** → create a secret key. Paste it into `.env.local` as `TRIGGER_SECRET_KEY_PROD=...`, then tell Claude "key added".
-4. **Then** do the QA checklist in [[M1-report]] on https://job-hunt-copilot-theta.vercel.app (about 15 min).
+1. **Trigger.dev production key** (2 min): Trigger.dev dashboard → your project → API keys → **Production** → create a secret key. Paste it into `.env.local` as `TRIGGER_SECRET_KEY_PROD=...`, then tell Claude "key added".
+2. **Then** do the QA checklist in [[M1-report]] on https://job-hunt-copilot-theta.vercel.app (about 15 min).
 
 ## 🟨 Worth a glance
 
@@ -19,6 +17,7 @@ Last updated: 2026-12-09
 
 ## Recent changes
 
+- 2026-12-11: live URL added to Supabase's redirect URLs and Google's origins; Google sign-in on the live site checked (shows you as Admin).
 - 2026-12-10: Milestone 1 pushed (public repo, CI green) and deployed to https://job-hunt-copilot-theta.vercel.app.
 - 2026-12-09: Milestone 1 built. What changed:
   - New: [[OVERVIEW]] (one-page map with a diagram) and [[STATUS]].
