@@ -1,0 +1,181 @@
+# Database
+
+How the data is organised: which tables exist, what each one holds, and how they connect.
+
+Last updated: 2026-12-11 (Milestone 1). Source of truth: `packages/db/src/schema.ts`.
+
+## The diagrams
+
+The tables fall into three areas, so there's one small diagram per area. Each box is a table with a few of its main columns, and lines show how rows point at each other.
+
+How to read them:
+
+- `||--o{` means "one … has many …". `|o--o{` means the link is optional (for example, an application doesn't have to come from a lead).
+- `PK` is the row's unique id. `FK` is a column that points at a row in another table.
+- **Almost every table also has a `user_id`** pointing at your sign-in account. It's left off the lines to keep them readable; the next section explains it.
+
+### 1. Jobs: leads and applications
+
+```mermaid
+erDiagram
+    COMPANIES ||--o{ LEADS : "posts"
+    COMPANIES ||--o{ APPLICATIONS : "receives"
+    LEADS |o--o{ APPLICATIONS : "becomes"
+    APPLICATION_STATUSES ||--o{ APPLICATIONS : "status of"
+    APPLICATIONS ||--o{ APPLICATION_EVENTS : "timeline"
+    COMPANIES ||--o{ USER_COMPANY_PREFS : "your tweaks"
+
+    COMPANIES {
+        uuid id PK
+        text name
+        text domain
+        enum ats_type "greenhouse, ashby, lever..."
+        bool is_yc
+        bool is_defense
+    }
+    USER_COMPANY_PREFS {
+        uuid company_id PK
+        int tier_override
+        bool excluded
+    }
+    LEADS {
+        uuid id PK
+        uuid company_id FK
+        text role_title
+        enum source "simplify, yc, ats, web..."
+        enum status "not_applied, applied, skipped..."
+        numeric score
+        int priority_band "1, 2 or 3"
+        text dedupe_key "company + role + location"
+    }
+    APPLICATIONS {
+        uuid id PK
+        uuid lead_id FK "optional"
+        text position
+        date date_applied
+        text status FK
+    }
+    APPLICATION_STATUSES {
+        text key PK "applied, oa, interview..."
+        text label
+        bool is_terminal
+    }
+    APPLICATION_EVENTS {
+        uuid id PK
+        uuid application_id FK
+        enum type "confirmation, rejection, oa..."
+        text gmail_message_id
+        text summary "never the email body"
+    }
+```
+
+### 2. Outreach: people and messages
+
+```mermaid
+erDiagram
+    COMPANIES ||--o{ CONTACTS : "employs"
+    CONTACTS ||--o{ OUTREACH : "messaged by"
+    LEADS |o--o{ OUTREACH : "about"
+    APPLICATIONS |o--o{ OUTREACH : "about"
+
+    COMPANIES {
+        uuid id PK
+        text name
+    }
+    CONTACTS {
+        uuid id PK
+        uuid company_id FK
+        text name
+        enum contact_type "founder, engineer, alum..."
+        text linkedin_url
+    }
+    OUTREACH {
+        uuid id PK
+        uuid contact_id FK
+        uuid lead_id FK "optional"
+        uuid application_id FK "optional"
+        enum channel "linkedin, email..."
+        enum status "drafted, sent, replied..."
+        date follow_up_due
+    }
+    LEADS {
+        uuid id PK
+        text role_title
+    }
+    APPLICATIONS {
+        uuid id PK
+        text position
+    }
+```
+
+An outreach row with no lead and no application is **networking**: reaching out to someone without a specific job in mind.
+
+### 3. Searches and background runs
+
+```mermaid
+erDiagram
+    SEARCH_CONFIGS ||--o{ SEARCH_CONFIG_VERSIONS : "history"
+    RUNS ||--o{ FILTERED_OUT : "skipped roles"
+
+    SEARCH_CONFIGS {
+        uuid id PK
+        text name
+        jsonb settings "roles, locations, sources..."
+        int version
+    }
+    SEARCH_CONFIG_VERSIONS {
+        uuid id PK
+        uuid search_config_id FK
+        int version
+        jsonb settings "old copy, for rollback"
+    }
+    RUNS {
+        uuid id PK
+        enum type "daily, manual, test..."
+        enum status "queued, running, succeeded..."
+        jsonb steps "live progress"
+        numeric cost_estimate
+    }
+    FILTERED_OUT {
+        uuid id PK
+        uuid run_id FK
+        text role
+        text reason "why it was skipped"
+    }
+    SOURCE_CURSORS {
+        text source PK
+        jsonb cursor "where the last scan stopped"
+    }
+```
+
+### Your account and settings
+
+These hang directly off your sign-in account and don't link to other tables:
+
+| Table | What it holds |
+|---|---|
+| `profiles` | Your school, grad date, ranked locations, strengths, proof points, scoring weights. One per user. |
+| `tracks` | Your ranked role tracks (e.g. Full-stack, Backend). |
+| `gmail_tokens` | Your encrypted Gmail connection (from Milestone 6). |
+| `extension_sites` | Sites the Chrome extension may use, with daily limits (from Milestone 9). |
+| `allow_list` | Who may use the app. Matched by **email**, not by id, because you add someone before they have an account. |
+
+## Who can see what
+
+| Kind | Tables | Rule |
+|---|---|---|
+| 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs, extension_sites | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
+| 🌐 **Shared, read-only** | companies, application_statuses | Every allowed user can read them; only the server writes them. A company is looked up once and shared, so each user doesn't re-research the same company. |
+| 🗝️ **Server only** | gmail_tokens | Nobody can read these from the browser, not even their owner. Only background jobs use them. |
+| 🚪 **Access list** | allow_list | You can see your own entry (to know if you're admin). Only the owner adds people. |
+
+`USERS` lives in Supabase's own sign-in system, not in our tables. Every "yours only" table points at it.
+
+## Design choices worth knowing
+
+- **Every table carries `user_id`, even "child" tables** like application_events. The security rule is then the same simple check everywhere: "is this row yours?"
+- **A row can't point at someone else's row.** For example, an application's `lead_id` must be one of *your* leads: the database checks the lead id and the user id together.
+- **Leads and applications are separate.** A lead is a job you *might* apply to. An application is one you *did*. An application may come from a lead, or be added directly (for example, found in your Gmail).
+- **Statuses are data, not code** (decision D6). Application statuses live in their own table, so adding one, like "Take-home", doesn't need a code change.
+- **Nothing private is stored in full.** Email events keep only the Gmail message id and a short summary, never the email itself.
+- **Duplicates are blocked.** Each lead has a `dedupe_key` (company + role + location), and the database refuses a second lead with the same key for the same user.

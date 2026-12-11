@@ -16,6 +16,7 @@ Full spec: `docs/job-hunt-app-spec.md`. Plan: `docs/ROADMAP.md`. Decisions: `doc
 - **Nathan must do hands-on QA.** Every milestone ends with a checklist he runs against the real running app. The milestone isn't done until he signs it off in the report.
 - **Every milestone gets a report:** `docs/milestones/M<n>-report.md`, using `docs/milestones/TEMPLATE-report.md`.
 - Keep `docs/STATUS.md`, `docs/OVERVIEW.md` and `docs/DECISIONS.md` current at every milestone.
+- **Database changes are always shown to Nathan.** If a milestone adds, removes or changes tables or columns, update the Mermaid diagrams in `docs/DATABASE.md`, and fill in the report's "Database changes" section with a small Mermaid diagram of only the changed tables plus a plain-English list of what changed and why. Render each diagram once to check it draws. If nothing changed, say "No database changes".
 
 ## Reporting to Nathan (keep it short: he prefers brief, skimmable reports)
 

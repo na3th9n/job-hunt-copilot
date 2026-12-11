@@ -45,6 +45,10 @@ Do these on the running app. Tick each one, or write what went wrong.
 
 **Signed off by Nathan:** ☐ yes, date: ____
 
+## Database changes
+
+"No database changes", or: a small Mermaid diagram of only the tables that changed, then a plain-English list (what was added, removed or changed, and why). The full picture is in [[DATABASE]], which must be updated too.
+
 ## Decisions made
 
 Links to new entries in DECISIONS.md.

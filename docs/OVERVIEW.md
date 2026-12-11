@@ -33,7 +33,7 @@ flowchart LR
 |---|---|---|
 | Web app | The pages you click: Leads, Applications, Outreach, Runs, Settings. | `apps/web`, hosted on Vercel |
 | Sign-in | Google sign-in through Supabase. You get in only if your email is on the **allow-list**. | Supabase Auth + `allow_list` table |
-| Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. | Supabase Postgres; schema in `packages/db` |
+| Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. Diagrams: [[DATABASE]]. | Supabase Postgres; schema in `packages/db` |
 | Background jobs | Long work (the daily search, later) runs here, not in the web app, so it can take minutes, retry steps and never time out. | Trigger.dev; jobs in `apps/web/src/trigger` |
 | Live updates | When a job writes progress, the Runs page updates by itself. | Supabase Realtime |
 | Shared logic | Code used by the web app, jobs and (later) the Chrome extension. | `packages/core`, `packages/shared` |
