@@ -25,8 +25,8 @@ Last updated: 2026-12-13 (rewritten for "bring your own AI", D16: see [[AI-APPRO
 | # | Milestone | You can… at the end | Needs decided first |
 |---|---|---|---|
 | 1 | Foundation ✅ | sign in and watch a test background job run live | — |
-| 2 | Import + Leads & Applications views | see your whole Sheet history in the app | — |
-| 3 | Profile, search settings, "Connect your AI" | edit your profile and searches, and create an import key | — |
+| 2 | Import + Leads & Applications views ✅ built | see your whole Sheet history in the app | — |
+| 3 | Profile, search settings, "Connect your AI" ✅ built | edit your profile and searches, and create an import key | — |
 | 4 | Connector + Job search prompt + scoring | run the Job search prompt in Claude and watch scored leads appear | default score weights (D4); **O3** |
 | 5 | More sources + lead upkeep | get leads from every source, paste in a job link, and have old leads tidy themselves | — |
 | 6 | Application tracking prompt (Part A) | have your AI read your inbox and update your applications | — |

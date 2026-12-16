@@ -94,8 +94,8 @@ export async function seedRowsFor(user: TestUser) {
   await sql`insert into public.search_config_versions (user_id, search_config_id, version, settings)
             values (${u}, ${config!.id}, 1, '{}'::jsonb)`;
   await sql`insert into public.filtered_out (user_id, run_id, source, reason) values (${u}, ${run!.id}, 'simplify', 'test')`;
-  await sql`insert into public.extension_sites (user_id, domain) values (${u}, 'example.com')`;
-  await sql`insert into public.gmail_tokens (user_id, encrypted_refresh_token, scopes) values (${u}, 'x', '{}')`;
+  await sql`insert into public.import_keys (user_id, name, prefix, key_hash)
+            values (${u}, 'Seed key', 'jhc_seed', ${"seedhash-" + u})`;
   return {
     companyId,
     runId: run!.id as string,

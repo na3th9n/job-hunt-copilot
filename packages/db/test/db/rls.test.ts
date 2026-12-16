@@ -3,7 +3,7 @@
  * Supabase in Docker: `pnpm db:start && pnpm test:db`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { SERVER_ONLY_TABLES, SHARED_READ_TABLES, USER_OWNED_TABLES } from "../../src/schema";
+import { KEY_TABLES, SHARED_READ_TABLES, USER_OWNED_TABLES } from "../../src/schema";
 import { runMigrations } from "../../src/migrate";
 import { TEST_DB_URL, asUser, createUser, deleteUsers, errorAs, seedRowsFor, sql, type TestUser } from "./helpers";
 
@@ -44,7 +44,7 @@ describe("schema", () => {
     const rows = await sql`select tablename from pg_tables where schemaname = 'public'`;
     const known = new Set<string>([
       ...USER_OWNED_TABLES,
-      ...SERVER_ONLY_TABLES,
+      ...KEY_TABLES,
       ...SHARED_READ_TABLES,
       "allow_list",
     ]);
@@ -189,9 +189,9 @@ describe("allow-list", () => {
 });
 
 describe("server-only and shared tables", () => {
-  it("gmail_tokens can't be read even by their owner", async () => {
-    const err = await errorAs(A, (tx) => tx`select * from public.gmail_tokens`);
-    expect(err).toMatch(/permission denied/);
+  it("the old plan's tables are gone (D16)", async () => {
+    const rows = await sql`select tablename from pg_tables where schemaname = 'public' and tablename in ('gmail_tokens', 'extension_sites')`;
+    expect(rows).toEqual([]);
   });
 
   it("companies are readable by allowed users, not by outsiders", async () => {
@@ -214,5 +214,82 @@ describe("server-only and shared tables", () => {
   it("application statuses are seeded as data", async () => {
     const rows = await asUser(A, (tx) => tx`select key from public.application_statuses`);
     expect(rows.length).toBeGreaterThanOrEqual(13);
+  });
+});
+
+describe("import keys (M3)", () => {
+  it("creating a key returns it once and stores only its hash and prefix", async () => {
+    await asUser(A, async (tx) => {
+      const key = (await tx`select public.create_import_key('Laptop') as k`)[0]!.k as string;
+      expect(key).toMatch(/^jhc_[0-9a-f]{48}$/);
+      await tx.unsafe("reset role");
+      const [row] = await tx`select prefix, key_hash from public.import_keys where user_id = ${A.id} and name = 'Laptop'`;
+      expect(row!.prefix).toBe(key.slice(0, 12));
+      const [hashed] = await tx`select encode(extensions.digest(${key}, 'sha256'), 'hex') as h`;
+      expect(row!.key_hash).toBe(hashed!.h);
+      expect(JSON.stringify(await tx`select * from public.import_keys`)).not.toContain(key);
+    });
+  });
+
+  it("the owner can't read the hash", async () => {
+    expect(await errorAs(A, (tx) => tx`select key_hash from public.import_keys`)).toMatch(/permission denied/);
+    const rows = await asUser(A, (tx) => tx`select id, name, prefix from public.import_keys`);
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
+  it("each user sees only their own keys", async () => {
+    const rows = await asUser(B, (tx) => tx`select user_id from public.import_keys`);
+    expect(new Set(rows.map((r) => r.user_id))).toEqual(new Set([B.id]));
+  });
+
+  it("keys can't be inserted, updated or deleted directly", async () => {
+    expect(
+      await errorAs(A, (tx) => tx`insert into public.import_keys (user_id, name, prefix, key_hash) values (${A.id}, 'x', 'x', 'x')`),
+    ).toMatch(/permission denied/);
+    expect(await errorAs(A, (tx) => tx`update public.import_keys set revoked_at = null`)).toMatch(/permission denied/);
+    expect(await errorAs(A, (tx) => tx`delete from public.import_keys`)).toMatch(/permission denied/);
+  });
+
+  it("only the owner can revoke a key", async () => {
+    const [b] = await sql`select id from public.import_keys where user_id = ${B.id} limit 1`;
+    const byA = await asUser(A, async (tx) => (await tx`select public.revoke_import_key(${b!.id}) as ok`)[0]!.ok);
+    expect(byA).toBe(false);
+    await asUser(B, async (tx) => {
+      expect((await tx`select public.revoke_import_key(${b!.id}) as ok`)[0]!.ok).toBe(true);
+      const [row] = await tx`select revoked_at from public.import_keys where id = ${b!.id}`;
+      expect(row!.revoked_at).not.toBeNull();
+      expect((await tx`select public.revoke_import_key(${b!.id}) as ok`)[0]!.ok).toBe(false);
+    });
+  });
+
+  it("outsiders and signed-out visitors can't create keys", async () => {
+    expect(await errorAs(outsider, (tx) => tx`select public.create_import_key('x')`)).toMatch(/not allowed/);
+    expect(await errorAs(null, (tx) => tx`select public.create_import_key('x')`)).toMatch(/permission denied/);
+  });
+
+  it("a key needs a name", async () => {
+    expect(await errorAs(A, (tx) => tx`select public.create_import_key('  ')`)).toMatch(/name/);
+  });
+});
+
+describe("search config versions (M3)", () => {
+  it("every save keeps a version, and restoring brings old settings back", async () => {
+    await asUser(A, async (tx) => {
+      const [created] = await tx`select public.save_search_config(null, 'NYC', ${tx.json({ weights: { location: 2 } })}) as id`;
+      const id = created!.id as string;
+      await tx`select public.save_search_config(${id}, 'NYC', ${tx.json({ weights: { location: 9 } })})`;
+      const versions = await tx`select version, settings from public.search_config_versions where search_config_id = ${id} order by version`;
+      expect(versions.map((v) => v.version)).toEqual([1, 2]);
+      const old = versions[0]!.settings as { name: string; settings: unknown };
+      await tx`select public.save_search_config(${id}, ${old.name}, ${tx.json(old.settings as never)})`;
+      const [cfg] = await tx`select version, settings from public.search_configs where id = ${id}`;
+      expect(cfg!.version).toBe(3);
+      expect(cfg!.settings).toEqual({ weights: { location: 2 } });
+    });
+  });
+
+  it("B can't save over A's search", async () => {
+    const [a] = await sql`select id from public.search_configs where user_id = ${A.id} limit 1`;
+    expect(await errorAs(B, (tx) => tx`select public.save_search_config(${a!.id}, 'hijack', '{}'::jsonb)`)).toMatch(/not found/);
   });
 });

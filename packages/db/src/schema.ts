@@ -11,7 +11,6 @@
  */
 import { sql } from "drizzle-orm";
 import {
-  bigint,
   boolean,
   date,
   foreignKey,
@@ -209,8 +208,6 @@ export const runs = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     summary: text("summary"),
-    tokensUsed: bigint("tokens_used", { mode: "number" }).notNull().default(0),
-    costEstimate: numeric("cost_estimate", { precision: 10, scale: 4 }).notNull().default("0"),
     errors: jsonb("errors").notNull().default(sql`'[]'::jsonb`),
     createdAt: createdAt(),
   },
@@ -378,16 +375,6 @@ export const sourceCursors = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.source] })],
 );
 
-/** Server-only: no RLS policy grants users access, so tokens never reach the browser. */
-export const gmailTokens = pgTable("gmail_tokens", {
-  userId: uuid("user_id")
-    .primaryKey()
-    .references(() => authUsers.id, { onDelete: "cascade" }),
-  encryptedRefreshToken: text("encrypted_refresh_token").notNull(),
-  scopes: text("scopes").array().notNull(),
-  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
 export const searchConfigs = pgTable(
   "search_configs",
   {
@@ -441,19 +428,6 @@ export const filteredOut = pgTable(
   ],
 );
 
-export const extensionSites = pgTable(
-  "extension_sites",
-  {
-    userId: userId(),
-    domain: text("domain").notNull(),
-    enabled: boolean("enabled").notNull().default(true),
-    /** { listUrl, selectors } */
-    extractorConfig: jsonb("extractor_config").notNull().default(sql`'{}'::jsonb`),
-    dailyCaps: jsonb("daily_caps").notNull().default(sql`'{}'::jsonb`),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.domain] })],
-);
-
 /**
  * Tables whose rows belong to one user. Each gets the standard owner policy in
  * 0001_rls.sql. The RLS tests iterate over this list.
@@ -472,11 +446,34 @@ export const USER_OWNED_TABLES = [
   "search_configs",
   "search_config_versions",
   "filtered_out",
-  "extension_sites",
 ] as const;
 
-/** User-owned tables that users can't touch at all (server-only). */
-export const SERVER_ONLY_TABLES = ["gmail_tokens"] as const;
+/**
+ * User-owned tables users can read only in part (some columns) and change only
+ * through database functions. They have their own RLS tests.
+ */
+export const KEY_TABLES = ["import_keys"] as const;
+
+/**
+ * Import keys (D16): a user's AI uses one to read and write that user's data.
+ * The key is shown once; only its SHA-256 hash and first characters are stored.
+ * Users can read id/name/prefix/dates only (column grants in 0004), and create
+ * or revoke keys only through create_import_key() / revoke_import_key().
+ */
+export const importKeys = pgTable(
+  "import_keys",
+  {
+    id: id(),
+    userId: userId(),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    keyHash: text("key_hash").notNull().unique(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [index("import_keys_user_idx").on(t.userId)],
+);
 
 /** Shared tables: readable by allowed users, written only by the server. */
 export const SHARED_READ_TABLES = ["companies", "application_statuses"] as const;

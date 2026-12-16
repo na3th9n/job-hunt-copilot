@@ -1,8 +1,8 @@
 # Status
 
-Last updated: 2026-12-13
+Last updated: 2026-12-15
 
-**Current milestone:** 2 (Import + Leads & Applications views) is deployed, CI green. Waiting for Nathan's QA. Milestone 1 ✅ signed off 2026-12-11.
+**Current milestone:** 3 (Profile, search settings, Connect your AI) is built and tested; Claude ran its QA (D18). M2 and M3 wait for Nathan's end-of-run sign-off. Milestone 1 ✅ signed off 2026-12-11.
 
 ## What works
 
@@ -11,7 +11,9 @@ Last updated: 2026-12-13
 - **Import:** upload the Sheet's Jobs, Job leads and Outreach CSVs, preview counts and unreadable rows, import. Importing again adds nothing.
 - **Leads:** filter, sort, search, side panel, keyboard triage (j/k, s/h/a/n, o).
 - **Applications:** filter by status, side panel with timeline and editable notes.
-- **Settings:** shows the profile (editing comes in M3).
+- **Settings → Profile:** edit your profile (tracks, locations, proof points, exclusions…).
+- **Settings → Searches:** several searches with simple + Advanced settings, Copy, on/off, and version history with Restore.
+- **Settings → Connect your AI:** create (shown once) and revoke import keys.
 - Runs page: "Test run" starts a background job, and progress shows live.
 - Faster page changes: instant page outline, one database check per page instead of three.
 
@@ -19,14 +21,14 @@ Last updated: 2026-12-13
 
 | Suite | Count | State |
 |---|---|---|
-| Unit (importer, schema lists, job logic) | 47 | ✅ local + CI |
-| Database: RLS isolation, import, job tests (local Supabase) | 125 | ✅ local + CI |
-| Playwright browser tests | 11 | ✅ local + CI |
+| Unit (settings rules, importer, schema lists) | 60 | ✅ local |
+| Database: RLS isolation, import keys, search versions, import (local Supabase) | 127 | ✅ local |
+| Playwright browser tests | 14 | ✅ local |
 | Secret scan test | 6 checks | ✅ local + CI |
 | CI on GitHub | 3 jobs | ✅ green |
 
 ## Next
 
-Nathan's M2 QA, then Milestone 3: profile editor, search settings, "Connect your AI" (import keys).
+Milestone 4: the connector, the Job search prompt and scoring (next session). Nathan signs off M2–M3 at the end of the run (D18).
 
 **Plan changed 2026-12-13 (D16):** the app no longer calls the Claude API. Each user's own AI runs the app's prompts and sends results back. The Chrome extension is on hold (D17). See [[AI-APPROACH]].

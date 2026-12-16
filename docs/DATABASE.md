@@ -2,7 +2,7 @@
 
 How the data is organised: which tables exist, what each one holds, and how they connect.
 
-Last updated: 2026-12-11 (Milestone 2). Source of truth: `packages/db/src/schema.ts`.
+Last updated: 2026-12-15 (Milestone 3). Source of truth: `packages/db/src/schema.ts`.
 
 ## The diagrams
 
@@ -134,14 +134,13 @@ erDiagram
         uuid id PK
         uuid search_config_id FK
         int version
-        jsonb settings "old copy, for rollback"
+        jsonb settings "name + settings at that save, for Restore"
     }
     RUNS {
         uuid id PK
         enum type "daily, manual, test..."
         enum status "queued, running, succeeded..."
         jsonb steps "live progress"
-        numeric cost_estimate
     }
     FILTERED_OUT {
         uuid id PK
@@ -163,17 +162,16 @@ These hang directly off your sign-in account and don't link to other tables:
 |---|---|
 | `profiles` | Your school, grad date, ranked locations, strengths, proof points, scoring weights. One per user. |
 | `tracks` | Your ranked role tracks (e.g. Full-stack, Backend). |
-| `gmail_tokens` | Your encrypted Gmail connection. **Unused since D16** (your AI reads Gmail, not the app); Milestone 3 decides whether to remove it. |
-| `extension_sites` | Sites the Chrome extension may use, with daily limits. **Unused: extension on hold (D17)**; Milestone 3 decides whether to remove it. |
+| `import_keys` | Keys your own AI uses to send results to the app (D16). Holds only a name, the first 12 characters and a scrambled (SHA-256) copy of each key, plus when it was last used or revoked. The real key is shown once and never stored. |
 | `allow_list` | Who may use the app. Matched by **email**, not by id, because you add someone before they have an account. |
 
 ## Who can see what
 
 | Kind | Tables | Rule |
 |---|---|---|
-| 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs, extension_sites | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
+| 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
 | 🌐 **Shared, read-only** | companies, application_statuses | Every allowed user can read them; only the server writes them. A company is looked up once and shared, so each user doesn't re-research the same company. |
-| 🗝️ **Server only** | gmail_tokens | Nobody can read these from the browser, not even their owner. Only background jobs use them. |
+| 🗝️ **Yours, partly hidden** | import_keys | You can see your keys' names, first characters and dates, never the scrambled copy. Keys are created and revoked only through two database functions, never edited directly. |
 | 🚪 **Access list** | allow_list | You can see your own entry (to know if you're admin). Only the owner adds people. |
 
 `USERS` lives in Supabase's own sign-in system, not in our tables. Every "yours only" table points at it.

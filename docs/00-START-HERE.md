@@ -3,11 +3,11 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## 🟥 Needs you
 
-1. **Milestone 2 QA:** it's live. Do the checklist in [[M2-report]] on https://job-hunt-copilot-theta.vercel.app (about 25 min), then tick the sign-off. You'll need CSV exports of the Jobs, Job leads and Outreach tabs.
+1. **Nothing urgent.** Per D18 you sign off M2 and M3 (and later milestones) in one pass at the end. When you're ready: **M3 QA** in [[M3-report]] (about 10 min), and **M2 QA:** it's live. Do the checklist in [[M2-report]] on https://job-hunt-copilot-theta.vercel.app (about 25 min), then tick the sign-off. You'll need CSV exports of the Jobs, Job leads and Outreach tabs.
 
 ## 🟨 Worth a glance
 
@@ -15,6 +15,11 @@ Last updated: 2026-12-14
 
 ## Recent changes
 
+- 2026-12-15: ✅ Milestone 3 built: Settings has Profile, Searches (with version history) and Connect your AI (import keys). What changed:
+  - New: [[M3-plan]], [[M3-report]].
+  - [[DECISIONS]]: D18 (one-go run, Claude runs QA, you sign off at the end), D19 (app fetches no-AI job sources, was O3), D20 (contacts from public sources, was O2). Nothing left in "Still open".
+  - [[DATABASE]]: new `import_keys` table; old unused `gmail_tokens`, `extension_sites` and run cost columns removed.
+  - `CLAUDE.md`: notes the D18 exception to the per-milestone QA gate.
 - 2026-12-13: plan changed to "bring your own AI" (D16) and the Chrome extension put on hold (D17). Docs only, no code changes. Nathan approved [[AI-APPROACH]] on 2026-12-14.
 
 - 2026-12-11: Milestone 2 deployed (CI green). Your profile is filled in on the live site.
