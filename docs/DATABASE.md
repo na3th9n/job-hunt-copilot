@@ -163,8 +163,8 @@ These hang directly off your sign-in account and don't link to other tables:
 |---|---|
 | `profiles` | Your school, grad date, ranked locations, strengths, proof points, scoring weights. One per user. |
 | `tracks` | Your ranked role tracks (e.g. Full-stack, Backend). |
-| `gmail_tokens` | Your encrypted Gmail connection (from Milestone 6). |
-| `extension_sites` | Sites the Chrome extension may use, with daily limits (from Milestone 9). |
+| `gmail_tokens` | Your encrypted Gmail connection. **Unused since D16** (your AI reads Gmail, not the app); Milestone 3 decides whether to remove it. |
+| `extension_sites` | Sites the Chrome extension may use, with daily limits. **Unused: extension on hold (D17)**; Milestone 3 decides whether to remove it. |
 | `allow_list` | Who may use the app. Matched by **email**, not by id, because you add someone before they have an account. |
 
 ## Who can see what

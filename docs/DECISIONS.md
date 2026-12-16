@@ -18,6 +18,7 @@ Newest at the bottom. Source of the questions: spec §10.
 - **Chose:** Anthropic only at launch, behind the provider-agnostic `llm` module (Vercel AI SDK). Every user brings their own key.
 - **Considered:** Anthropic + OpenAI + Gemini at launch.
 - **Why:** One provider means one set of prompts to tune against the eval set. OpenAI/Gemini get added in a later milestone, once the eval set passes on their default models.
+- **Replaced 2026-12-13 by D16:** the app no longer calls any AI API. Each user runs the AI in their own tool.
 
 ## D3. Google Sheet sync (spec §10.8)
 
@@ -56,6 +57,7 @@ Newest at the bottom. Source of the questions: spec §10.
 
 - **Date:** 2026-12-09
 - **Chose:** Deferred. We'll decide popup vs. side panel, first sites and daily caps at the start of the extension milestone.
+- **Updated 2026-12-13:** the extension itself is on hold (D17).
 
 ## D9. Open source (public repo)
 
@@ -109,16 +111,43 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Considered:** Keeping it off and relying on the loading outline alone.
 - **Why:** Now that real pages exist, the frame is worth pre-building, and the build checks that slow data never blocks a page. The cost is one pattern every page must follow (data inside a `<Suspense>` placeholder), which the build enforces.
 
+## D16. Bring your own AI: the app makes no AI calls (replaces D2, changes D1)
+
+- **Date:** 2026-12-13 (between Milestones 2 and 3)
+- **Chose:** Each user runs the searching, research and drafting in their own AI tool (Claude Desktop scheduled tasks for Nathan; any AI for friends) on a subscription they already pay for. The AI sends results to the app through a **connector (MCP)**, an **import link** or a **file upload**, using a personal **import key**. The app builds the prompts (Job search, Outreach, Application tracking) from each user's profile and settings, and does everything that needs no AI: checking, de-duplicating, scoring, upkeep rules, views and the digest email. Buttons that need the AI (for example "Draft outreach") add to a **queue** the AI picks up.
+- **Considered:** the original plan (the app calls the Claude API with each user's own API key, about $15–40 a month per user); cheaper API settings (Haiku only, batch pricing: a few dollars a month); other AI providers or local models.
+- **Why:** Nathan doesn't want to pay per use when his Claude subscription already runs today's job search. It also means less to build and secure: no API keys, budgets or cost tracking, no Gmail connection inside the app (so no Google security review for friends), and no extension.
+- **What it changes:** Milestones 3–10 rewritten in [[ROADMAP]]. The Vercel AI SDK and model settings leave the stack. Trigger.dev may stay only for fetching job sources that need no AI (O3). The evaluation set runs locally through Claude Code, not in CI. Full write-up: [[AI-APPROACH]].
+
+## D17. Chrome extension on hold (old Milestones 9 and 11)
+
+- **Date:** 2026-12-13
+- **Chose:** No extension for now. **Copy draft** and **Open LinkedIn profile** buttons replace the LinkedIn assist, and a **Paste a job link** box replaces "Save to Job Hunt". Browsing logged-in sites is left to the user's own AI.
+- **Considered:** building the extension anyway for one-click saving and auto-pasting notes.
+- **Why:** with D16, the user's AI already does the browsing, and the manual steps cost one paste each. That saves two milestones, a browser-store review and the extension security work. We can come back to it if the manual steps get annoying.
+
+## D18. One-go run for Milestones 3–9 (process)
+
+- **Date:** 2026-12-15
+- **Chose:** Claude writes each milestone plan and goes straight on (no "go" wait). Claude and helper agents run each milestone's QA checklist on the real app (local and live, with made-up test accounts) and record the results in each report. Nathan does one combined hands-on pass at the end, including M2 with his real Sheet, and signs everything off then. Claude pushes and deploys after each milestone once every test and CI pass. Steps only Nathan can do (shadow mode, a friend's trial, connecting his own Claude) are left for him and listed in [[00-START-HERE]].
+- **Considered:** keeping the per-milestone gate (plan "go" + Nathan's QA before the next milestone).
+- **Why:** Nathan wanted to use his remaining usage to finish the build in one go.
+
+## D19. The app fetches no-AI job sources itself (was O3)
+
+- **Date:** 2026-12-15
+- **Chose:** The app reads the SimplifyJobs list and Greenhouse / Ashby / Lever job feeds itself on a free schedule, and leaves new postings for the user's AI to judge.
+- **Considered:** the AI does all searching.
+- **Why:** Every AI sees the same postings, and the user's AI does less work.
+
+## D20. Outreach contacts come from public sources, found by the user's AI (was O2)
+
+- **Date:** 2026-12-15
+- **Chose:** The Outreach prompt has the user's AI search public pages (YC pages, team pages, web results linking public LinkedIn profiles) and save each name with its source link. The user confirms before drafting. Pasting a link is the fallback for people they already know.
+- **Considered:** only people the user pastes in.
+
 ---
 
 ## Still open
 
-### O2. How outreach contacts are found (spec §10.7)
-
-Nathan asked whether the app will find contacts on its own. Proposed answer:
-
-- **Yes, the app finds contacts.** The server searches **public** sources: YC company pages, team/about pages, and web search results that link to public LinkedIn profiles (for example "alum of your school, engineer at X"). It proposes names with the source link, and you confirm before anything is drafted.
-- **What the server can't do:** log into LinkedIn and search it (for example LinkedIn's alumni tool). That would break LinkedIn's rules and the spec's hard rule about storing sessions. The Chrome extension (later) can run that search inside *your* logged-in browser and send the results back to the app.
-- **Pasting a URL** is only a fallback for people you already know (a friend, someone you met at an event).
-
-**Needed by:** the start of the Outreach milestone (Milestone 8).
+Nothing open right now.

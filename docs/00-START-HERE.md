@@ -3,7 +3,7 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-11
+Last updated: 2026-12-14
 
 ## 🟥 Needs you
 
@@ -14,6 +14,8 @@ Last updated: 2026-12-11
 - Optional tidy-up: switch off email/password sign-up in Supabase → Authentication → Providers → Email (only Google is used).
 
 ## Recent changes
+
+- 2026-12-13: plan changed to "bring your own AI" (D16) and the Chrome extension put on hold (D17). Docs only, no code changes. Nathan approved [[AI-APPROACH]] on 2026-12-14.
 
 - 2026-12-11: Milestone 2 deployed (CI green). Your profile is filled in on the live site.
 - 2026-12-11: Look changed back to Milestone 1's plain style, at your request (D14 updated). Table, side panel and shortcuts stay.

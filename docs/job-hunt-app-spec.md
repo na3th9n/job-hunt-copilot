@@ -1,5 +1,7 @@
 # Job Hunt Copilot — Product & Build Spec
 
+> **Update 2026-12-13: "bring your own AI" (D16).** The app no longer calls any AI API. Each user runs the prompts in their own AI tool, which sends results back through a connector (MCP), an import link or a file upload. The Chrome extension is on hold (D17). Sections changed by this are marked **[D16]**. The full reasoning is in `docs/AI-APPROACH.md`.
+
 > Handoff doc for Claude Code. It describes what the owner's current Claude-run job search automation does, and what the web app that replaces it should do. **UI look and feel is intentionally left open**: the owner will work that out with you in conversation. Treat the "Open decisions" section as questions to settle with him before building those parts.
 
 ---
@@ -12,7 +14,7 @@ Today the whole pipeline runs as a daily Claude scheduled task that writes into 
 - It only works for the owner. Friends want to use the same automations with their own profile, preferences, and inbox.
 - Priority scoring is crude (3 buckets driven mostly by recency) and can't be tuned per person.
 
-**Goal:** a multi-user web app that runs the same search/tracking pipeline on a schedule using the Claude API {in the future, it will be agonistic}, stores everything in a cloud database, and gives each user a UI suited to their own workflow.
+**Goal:** a multi-user web app that stores everything in a cloud database and gives each user a UI suited to their own workflow. **[D16]** The search/tracking work itself runs in each user's own AI tool (Claude or any other) from prompts the app provides, and the results flow back into the app.
 
 ---
 
@@ -78,7 +80,7 @@ Send a short notification **only when something matters**: new applications, sta
 
 - Never apply to jobs, send emails, or send LinkedIn messages automatically. The app drafts; the user sends.
 - Gmail access is read-only plus drafts.
-- No server-side automation of LinkedIn or other logged-in sites, and never store users' passwords or session cookies on the server. Anything that needs a login happens in the user's own browser through the companion Chrome extension (§6.7), with the user clicking the final Send.
+- No server-side automation of LinkedIn or other logged-in sites, and never store users' passwords or session cookies on the server. **[D16]** Anything that needs a login happens on the user's side (their own AI or browser), with the user clicking the final Send. The app's connector has no send tool, and every prompt forbids sending.
 - Lead notes contain only facts found in sources.
 
 ---
@@ -148,26 +150,25 @@ Chosen for fit with the project, not just familiarity. **TypeScript end to end:*
 | UI kit | **Tailwind CSS + shadcn/ui**, TanStack Table for dense lead/application tables | fast to build, fully customizable look |
 | Database & auth | **Supabase** (Postgres, Google sign-in, Row Level Security, Realtime) | free tier, real Postgres, per-user data isolation built in; Realtime lets the UI update live while a run is going |
 | ORM & validation | **Drizzle ORM** + **Zod** | typed SQL and migrations; Zod schemas double as Claude structured-output schemas |
-| Background jobs | **Trigger.dev** (or Inngest; both have free tiers) | the daily pipeline is long-running and multi-step (many LLM calls, retries); serverless request timeouts on Vercel would cut it off. Durable steps, retries, per-user cron schedules, run logs |
+| Background jobs | **Trigger.dev** (or Inngest; both have free tiers) | **[D16]** no AI runs here any more. Kept only if the app fetches no-AI job sources itself (open decision O3) |
 | Hosting | **Vercel** (Hobby) for the web app | zero-config Next.js; Hobby is non-commercial, which fits friends-only use |
-| LLM | **Claude API** via `@anthropic-ai/sdk` | web search/fetch tools, tool use, structured outputs, prompt caching |
-| Extension | **WXT** (Vite-based MV3 framework) + React | hot reload, typed messaging, easy builds for Chrome (and Firefox later) |
-| Email | **Gmail API** (Google OAuth) for reading/drafts; **Resend** for notification emails | |
+| AI | **[D16]** none in the app. Each user's own AI, through a **connector (MCP)** hosted by the web app, an import link, or a file upload | no per-use API bills; friends use the AI they already have |
+| Extension | **WXT** (Vite-based MV3 framework) + React | **[D17] on hold** |
+| Email | **Resend** for notification emails. **[D16]** Inbox reading and drafts happen in the user's own AI, so no Gmail API in the app | |
 
 Check current free-tier limits for Supabase (inactive projects get paused), Trigger.dev/Inngest and Vercel before committing.
 
-### 6.2 LLM layer: provider-agnostic, bring-your-own-key
+### 6.2 AI layer: bring your own AI **[D16]**
 
-**Every user brings their own API key. No user's runs ever use another user's key, including the owner's.** A user with no key configured can browse the app but can't run searches.
+*The original plan (each user's own API key, encrypted, used through the Vercel AI SDK, with budgets and cost tracking) was replaced on 2026-12-13.*
 
-- **Provider-agnostic:** use the **Vercel AI SDK** (`ai` package) as the single LLM interface, so a user can pick Anthropic (Claude), OpenAI, Google (Gemini) or others. All pipeline code calls one internal `llm` module; no provider SDK calls elsewhere.
-- **Keys:** stored encrypted at rest (e.g. Supabase Vault or app-level AES with a server secret), never sent to the browser or extension after entry, shown only as `sk-…last4`. "Test key" button. Users can delete keys any time.
-- **Per-step model choice:** each pipeline step has a model "role": `cheap` (email classification, dedupe, triage) and `smart` (enrichment notes, outreach drafts, agent mode). Users map roles to models for their provider; ship sensible defaults per provider (for Anthropic, e.g. `claude-haiku-5-5` for cheap and `claude-sonnet-5-5` for smart).
-- **Structured outputs everywhere** via Zod schemas (`generateObject`), never free text that has to be parsed. These work across providers.
-- **Web search must not depend on one provider.** Providers' built-in search tools differ (Claude's web search tool, OpenAI's, Gemini grounding). Implement a `search` interface with two adapters: (a) the provider's native search tool when available, (b) a standalone search API (e.g. Brave Search, Tavily or Exa) that works with any model. The user can choose; the pipeline doesn't care which.
-- **Provider-specific optimizations are optional extras:** prompt caching (Anthropic/OpenAI differ), batch APIs. Use them when the provider supports them, and fall back cleanly when not.
-- **Cost tracking:** log tokens and estimated cost per call/run per user (`runs`), with a per-user daily budget the user sets. Keep a price table per model that's easy to update.
-- **Quality check across models:** the evaluation set (§12) must pass with each supported provider's default models before that provider is offered.
+- **The app makes no AI calls and stores no AI API keys.** Each user runs the app's prompts in their own AI tool, on a schedule or on demand.
+- **Prompts:** the app builds **Job search**, **Outreach** and **Application tracking** prompts (and a Daily run prompt that combines them) from the user's profile and search config. Each prompt includes the hard rules (§3.5) and the exact result format. Prompts are versioned.
+- **Results come back** through (a) a **connector (MCP)** hosted by the web app, (b) an **import link** (HTTP), or (c) a **file upload**. All three accept the same Zod-checked format.
+- **Import keys:** each user creates their own in Settings. It's shown once, stored hashed, revocable, and can only read that user's profile, settings and queue, and write that user's rows.
+- **Queue:** buttons that need the AI ("Draft outreach", "Paste a job link") add work to a per-user queue that the AI reads on its next run.
+- **The app keeps the judgment-free parts:** validation, dedupe, the score (worked out from the factors the AI reports, so it's the same whichever AI is used), upkeep rules and notifications.
+- **Quality check:** the evaluation set (§12.3) runs locally through Claude Code on the owner's subscription, not in CI.
 
 ### 6.3 Job sources: prefer deterministic fetches, use the LLM to judge
 
@@ -178,11 +179,13 @@ Check current free-tier limits for Supabase (inactive projects get paused), Trig
 | Ashby | `api.ashbyhq.com/posting-api/job-board/{slug}` (public JSON) |
 | Lever | `api.lever.co/v0/postings/{slug}?mode=json` (public JSON) |
 | YC | public company job pages (`ycombinator.com/companies/<slug>/jobs`) from the server; the logged-in Work at a Startup list is read by the Chrome extension (§6.7) |
-| csjobs.ca / Built In / web | Claude web search + fetch, then confirm the posting is live |
+| csjobs.ca / Built In / web | the user's AI searches and fetches, then confirms the posting is live |
 
-Pipeline: **fetch → normalize → dedupe → cheap LLM triage (fit, filters, experience, defense) → enrich survivors → score → store.** Verify the public ATS endpoints still behave as described before relying on them.
+Pipeline: **fetch → normalize → dedupe → triage (fit, filters, experience, defense) → enrich survivors → score → store.** **[D16]** Triage and enrichment happen in the user's AI; whether the app or the AI does the no-AI fetches is open decision O3. Verify the public ATS endpoints still behave as described before relying on them.
 
 ### 6.4 Scheduling & background jobs
+
+**[D16]** Runs now happen in the user's AI (for example a Claude Desktop scheduled task). The app records each run it receives, shows progress as results arrive, and warns when no run has come in for a day. The points below apply only to anything the app still runs itself.
 
 - Runs live in the job runner (Trigger.dev/Inngest), not in web request handlers.
 - One schedule per search config (user picks frequency and time), plus a "Run now" button and a dry-run mode.
@@ -190,6 +193,8 @@ Pipeline: **fetch → normalize → dedupe → cheap LLM triage (fit, filters, e
 - Stream run progress to the UI (Supabase Realtime) so the user can watch leads appear.
 
 ### 6.5 Gmail
+
+**[D16]** The app no longer connects to Gmail. The user's AI reads their inbox with its own Gmail access and sends back only message ids and short summaries. The notes below are kept for reference.
 
 - Scopes: `gmail.readonly` + `gmail.compose` (drafts only). These are Google "restricted" scopes: an app in **Testing** mode works for up to 100 named test users (friends must be added as test users), and refresh tokens in Testing mode can expire after ~7 days. Publishing beyond that needs Google verification/security review. Verify current Google policy, and plan for a "reconnect Gmail" prompt.
 - Encrypt refresh tokens at rest; never log email bodies; store only message ids + short summaries.
@@ -200,7 +205,9 @@ Pipeline: **fetch → normalize → dedupe → cheap LLM triage (fit, filters, e
 - Users can export and delete all their data.
 - Never auto-send anything; every outbound action is user-initiated.
 
-### 6.7 Companion Chrome extension (for logged-in sites)
+### 6.7 Companion Chrome extension (for logged-in sites): **on hold [D17]**
+
+*On hold since 2026-12-13. The user's own AI does the browsing; **Copy draft** / **Open LinkedIn profile** buttons replace the LinkedIn assist, and a **Paste a job link** box replaces "Save to Job Hunt". Kept for reference.*
 
 **Why:** the server can't (and shouldn't) log into LinkedIn, YC Work at a Startup or other gated job boards. The extension runs inside the user's own Chrome, so it uses whatever sessions the user is already logged into. No passwords or cookies ever leave the browser. Each friend installs it and it uses their own logins.
 
@@ -242,10 +249,10 @@ Every user can control how Claude searches, without editing prompts in code. Sto
 | Companies | excluded industries (e.g. defense) and companies, company watch-list, minimum company tier, size range, "promising startup" exemptions, min comp |
 | Sources | toggle each source (SimplifyJobs, ATS APIs, YC public pages, extension-scanned sites, csjobs, web search); per-source options (e.g. Simplify categories, web-search cities/queries, extra job boards for the extension) |
 | Timing | how often (daily/weekly/manual), time of day, look-back window, how old a posting can be before it expires (default 30 days) |
-| Depth & cost | enrichment depth (quick triage only vs. full notes + outreach plan), model per step (cheap vs. better), max leads added per run, daily token/$ budget |
+| Depth | enrichment depth (quick triage only vs. full notes + outreach plan), max leads added per run |
 | Scoring | factor weights (§4.2) and priority band cut-offs |
 | Notes & outreach | notes format template, outreach strategy by company size, proof points and when to use each, reminder lines (e.g. "mention TN for US roles") |
-| Custom instructions | free-text instructions appended to the Claude prompts (e.g. "skip roles that require a security clearance", "favor companies building dev tools") |
+| Custom instructions | free-text instructions appended to the prompts (e.g. "skip roles that require a security clearance", "favor companies building dev tools") |
 
 **UX requirements**
 
@@ -253,7 +260,7 @@ Every user can control how Claude searches, without editing prompts in code. Sto
 - **Preview / dry run:** run a config without saving leads and show what it would add and why (score breakdown), so the user can tune settings.
 - Explain every skipped role in a "filtered out" log (reason: experience, location, defense, duplicate…) so users can see if a filter is too strict.
 - Version configs (keep history) so a bad change can be rolled back.
-- The server pipeline and the extension read the same config.
+- **[D16]** The prompts are built from the config, and the connector serves it to the user's AI.
 
 ---
 
@@ -265,26 +272,26 @@ Every user can control how Claude searches, without editing prompts in code. Sto
 2. Onboarding/profile editor (strengths, proof points, locations ranked, exclusions, scoring weights).
 3. Leads view: filter/sort by score, status, track, location, source; quick actions (Skip, Hold, Mark applied, Request outreach). Score breakdown visible.
 4. Applications view: pipeline by status, timeline of events per application, notes.
-5. Daily run (Parts A + B + C) + "Run now", run history with summaries and cost.
-6. Gmail connect + email-driven status updates + 30-day auto-reject.
+5. **[D16]** Daily run prompt (Parts A + B) for the user's AI, results received by the app, run history with summaries; Part C (digest) sent by the app.
+6. **[D16]** Application tracking prompt (the user's AI reads their Gmail) + email-driven status updates + 30-day auto-reject.
 7. Notifications digest.
 8. **Import from the existing Google Sheet** (CSV upload per tab) so the owner keeps their history.
 
 9. Search configuration (§6.8): settings UI, preview/dry run, filtered-out log.
-10. API key settings (§6.2): add/test/delete own key, pick models per role, daily budget.
+10. **[D16]** "Connect your AI" settings (§6.2): create/revoke an import key, setup steps, copyable prompts.
 
 **V2**
 
-11. Outreach workspace: contacts per company, drafted notes/emails, Gmail draft creation with resume attached, follow-up reminders.
-12. Chrome extension, Mode 1 (§6.7): YC Work at a Startup scan, LinkedIn note assist, "Save to Job Hunt" capture.
+11. Outreach workspace: "Draft outreach" queue, contacts per company, drafted notes/emails, Copy draft / Open LinkedIn profile, follow-up reminders.
+12. ~~Chrome extension, Mode 1~~ (on hold, D17).
 13. Networking mode (no open role): suggested companies/people at high-tier cos and promising startups.
 14. Company pages: everything about a company in one place (leads, applications, contacts, notes, tier).
 15. Company watch-list → ATS polling.
-16. Additional LLM providers beyond the first, usage dashboard, admin dashboard.
+16. Prompts tested on more AIs beyond Claude, admin dashboard.
 
 **V3**
 
-17. Extension Mode 2 (agent loop) with guardrails.
+17. ~~Extension Mode 2 (agent loop)~~ (on hold, D17).
 
 ---
 
@@ -307,7 +314,7 @@ The owner's real profile (school, location, proof points, exclusions, outreach s
 
 1. **Scoring:** which factors and weights (§4.2)? Should 1/2/3 bands stay?
 2. **UI:** layout, views, density, mobile vs. desktop priority, dark mode, keyboard shortcuts.
-3. **LLM providers to support at launch** (decided: every user brings their own key). Start with Anthropic only, or Anthropic + OpenAI + Gemini?
+3. ~~LLM providers to support at launch~~ (replaced by D16: bring your own AI).
 4. **Notifications:** email digest, web push, or both? Time of day?
 5. **Hosting & job runner:** Vercel + Supabase + Trigger.dev (or Inngest) free tiers OK, or a different provider?
 6. **How generic should profiles be?** Friends may target different fields (non-SWE), so check whether tracks/filters need to be fully configurable.
@@ -317,6 +324,8 @@ The owner's real profile (school, location, proof points, exclusions, outreach s
 10. **Search config UI:** simple form with an "advanced" section, or fully exposed settings? Should friends be able to share/copy configs?
 
 ## 11. Suggested build order
+
+*Superseded by `docs/ROADMAP.md` (rewritten 2026-12-13 for D16).*
 
 1. Monorepo setup (Turborepo: web, extension, core, db, shared), Supabase auth, RLS, Drizzle schema + migrations, job runner wired up.
 2. CSV import of the current sheet; read-only Leads & Applications views.
@@ -338,7 +347,7 @@ The owner cares about **results**, not reading code. They trust the implementati
 
 Maintain these files in the repo and keep them current with every milestone:
 
-- `CLAUDE.md`: project rules for future sessions (stack, conventions, hard rules from §3.5, "never use one user's key for another user").
+- `CLAUDE.md`: project rules for future sessions (stack, conventions, hard rules from §3.5, each user's import key only ever touches their own data).
 - `docs/OVERVIEW.md`: plain-English map of the system (one page, no jargon): the parts, what each does, how a daily run flows. Include a Mermaid diagram.
 - `docs/DECISIONS.md`: decision log. One entry per significant choice: what we chose, alternatives considered, why, date.
 - `docs/STATUS.md`: what works today, what's next, known issues, how to run/test each feature.
@@ -360,10 +369,10 @@ Run it automatically (CI and before any prompt/model change) and report a simple
 
 ### 12.4 Shadow mode before switching over
 
-Keep the current Claude scheduled task + Google Sheet running while the app is new. For ~1–2 weeks, run the app's daily pipeline in parallel and produce a short comparison (leads found by one but not the other, status updates that disagree). Switch over when the app matches or beats the current setup.
+Keep the current Claude scheduled task + Google Sheet running while the app is new. For ~1–2 weeks, run the app's Daily run prompt in parallel and produce a short comparison (leads found by one but not the other, status updates that disagree). Switch over when the app matches or beats the current setup.
 
 ### 12.5 Safety checks before friends join
 
-- Run a security review (auth, RLS policies with tests proving user A can't read user B's data, key encryption, extension permissions).
+- Run a security review (auth, RLS policies with tests proving user A can't read user B's data, import keys and the connector).
 - Confirm no secrets or personal data in the repo.
 - Onboard one friend first, then the rest.

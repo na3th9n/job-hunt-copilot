@@ -2,7 +2,7 @@
 
 A one-page map of Job Hunt Copilot: what the pieces are and how they talk to each other.
 
-Last updated: 2026-12-11 (Milestone 2)
+Last updated: 2026-12-13 (plan change: bring your own AI, D16)
 
 ## The picture
 
@@ -35,9 +35,9 @@ flowchart LR
 | Sheet importer | Reads the CSV exports of your Google Sheet, shows a preview, and saves the rows as you (so the security rules apply). Each row has a "dedupe key", so importing twice adds nothing. | `packages/core/src/import` |
 | Sign-in | Google sign-in through Supabase. You get in only if your email is on the **allow-list**. | Supabase Auth + `allow_list` table |
 | Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. Diagrams: [[DATABASE]]. | Supabase Postgres; schema in `packages/db` |
-| Background jobs | Long work (the daily search, later) runs here, not in the web app, so it can take minutes, retry steps and never time out. | Trigger.dev; jobs in `apps/web/src/trigger` |
+| Background jobs | Long work runs here, not in the web app, so it can take minutes and retry. Since D16 the AI work happens in your own AI tool, so this may only be used for fetching job lists that need no AI (O3). | Trigger.dev; jobs in `apps/web/src/trigger` |
 | Live updates | When a job writes progress, the Runs page updates by itself. | Supabase Realtime |
-| Shared logic | Code used by the web app, jobs and (later) the Chrome extension. | `packages/core`, `packages/shared` |
+| Shared logic | Code used by the web app and jobs. | `packages/core`, `packages/shared` |
 
 ## How a "Test run" works
 
@@ -47,7 +47,11 @@ flowchart LR
 4. Supabase Realtime pushes each change to your browser, so the steps tick off live.
 5. The run ends as **succeeded**, or **failed** with the error saved.
 
-The real daily pipeline (Milestone 4 onward) uses exactly this path.
+Runs that come from your AI (Milestone 4 onward) use the same `runs` row and live updates: each batch of results your AI sends updates the run, and the Runs page ticks along.
+
+## Where the AI fits (from Milestone 4)
+
+The app makes no AI calls. Your own AI (for example a Claude Desktop scheduled task) runs the app's prompts, then sends results back through the app's connector, an import link or a file upload, using your personal import key. The app checks them, removes duplicates, works out the scores and shows them. Full picture and reasons: [[AI-APPROACH]].
 
 ## How a page loads quickly
 
@@ -59,7 +63,7 @@ The real daily pipeline (Milestone 4 onward) uses exactly this path.
 
 - **Row Level Security** on every table. Tests create two users and prove neither can read, change or delete the other's rows, in every table.
 - **Allow-list:** a signed-in Google account that isn't on the list can't read anything, even rows it somehow owns.
-- **Server-only data** (Gmail tokens, later API keys) has no browser access at all.
+- **Server-only data** (for example import keys, stored only in hashed form) has no browser access at all.
 - **Public repo, no secrets:** a secret scanner (gitleaks) runs before every commit and in CI. `.env.local` and `docs/private/` are never committed.
 
 ## Repo layout

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-11
+Last updated: 2026-12-13
 
 **Current milestone:** 2 (Import + Leads & Applications views) is deployed, CI green. Waiting for Nathan's QA. Milestone 1 ✅ signed off 2026-12-11.
 
@@ -27,4 +27,6 @@ Last updated: 2026-12-11
 
 ## Next
 
-Nathan's M2 QA, then Milestone 3: profile editor, API key, search configs.
+Nathan's M2 QA, then Milestone 3: profile editor, search settings, "Connect your AI" (import keys).
+
+**Plan changed 2026-12-13 (D16):** the app no longer calls the Claude API. Each user's own AI runs the app's prompts and sends results back. The Chrome extension is on hold (D17). See [[AI-APPROACH]].
