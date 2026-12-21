@@ -37,6 +37,14 @@ Evaluation set pass rate (if AI is involved): __ / __ (__%). Misses: list each o
 
 What I ran or clicked myself, and what I saw.
 
+### Code review
+
+Findings from the `code-reviewer` agent (D23), and what was done about each. Every 🟥 must be fixed before sign-off.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| | 🟥 / 🟨 / ⬜ | Fixed / Left as known issue (why) |
+
 ## Nathan's hands-on QA (required)
 
 Do these on the running app. Tick each one, or write what went wrong.

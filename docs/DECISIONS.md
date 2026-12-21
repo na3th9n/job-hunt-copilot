@@ -160,6 +160,13 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Chose:** one fresh session per milestone, one at a time; build sessions on Sonnet; QA through automated tests with at most one screenshot per new page; only a report per milestone (no plan file), other docs only on big changes. The paused M4–M8 sessions are resumed one at a time to finish their own milestone.
 - **Why:** the long single session plus six parallel sessions used Nathan's usage too fast.
 
+## D23. Independent code review at the end of every milestone (process)
+
+- **Date:** 2026-12-21
+- **Chose:** after CI is green, the build session runs a separate `code-reviewer` agent (`.claude/agents/code-reviewer.md`, on Opus) over the milestone's changes. It checks the hard rules, data isolation, bugs and whether tests prove what they claim. Every 🟥 finding is fixed before sign-off; findings go in the report.
+- **Why:** with no hands-on QA (D21), a second pair of eyes that didn't write the code catches what the builder missed.
+- **Cost:** one extra helper agent per milestone, read-only, report capped at 40 lines.
+
 ---
 
 ## Still open
