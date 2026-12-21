@@ -5,7 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./labels": "./src/import/labels.ts"
+    "./labels": "./src/import/labels.ts",
+    "./connector": "./src/connector/index.ts",
+    "./prompts": "./src/prompts/index.ts",
+    "./maintenance": "./src/maintenance/index.ts",
+    "./notify": "./src/notify.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -16,7 +20,8 @@
   "dependencies": {
     "@jhc/shared": "workspace:*",
     "@supabase/supabase-js": "^2.120.0",
-    "papaparse": "^5.7.1"
+    "papaparse": "^5.7.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

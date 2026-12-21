@@ -11,6 +11,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.publishableKey,
   SUPABASE_URL: local.url,
   SUPABASE_SECRET_KEY: local.secretKey,
+  DATABASE_URL: local.dbUrl,
   NEXT_DIST_DIR: ".next-local",
 };
 spawn("pnpm", ["exec", "next", "dev", "-p", port], { stdio: "inherit", env });

@@ -11,6 +11,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.publishableKey,
   SUPABASE_URL: local.url,
   SUPABASE_SECRET_KEY: local.secretKey,
+  DATABASE_URL: local.dbUrl,
   NEXT_DIST_DIR: ".next-e2e",
 };
 execSync("pnpm exec next build", { stdio: "inherit", env });

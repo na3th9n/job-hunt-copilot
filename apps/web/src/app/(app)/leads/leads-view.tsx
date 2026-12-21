@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { LEAD_SOURCE_LABEL, LEAD_STATUS_LABEL, StatusDot, type LeadStatus } from "@/lib/labels";
 import { useHotkeys } from "@/lib/use-hotkeys";
 import { setLeadStatus } from "./actions";
+import { OutreachButtons } from "./outreach-button";
+import { PasteLink } from "./paste-link";
 
 export type LeadRow = {
   id: string;
@@ -184,6 +186,8 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
         }
       />
 
+      <PasteLink />
+
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <SearchBox id="lead-search" value={query} onChange={setQuery} />
         <FilterSelect label="Status" value={status} onChange={setStatus} options={statusOptions} />
@@ -285,6 +289,8 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
           Open posting ↗ {lead.apply_url}
         </a>
       )}
+
+      <OutreachButtons leadId={lead.id} company={lead.company_name} role={lead.role_title} />
 
       {parts.length > 0 && (
         <div className="mt-5 space-y-3 border-t border-border pt-4 text-sm leading-relaxed">

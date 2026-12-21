@@ -94,6 +94,13 @@ export async function seedRowsFor(user: TestUser) {
   await sql`insert into public.search_config_versions (user_id, search_config_id, version, settings)
             values (${u}, ${config!.id}, 1, '{}'::jsonb)`;
   await sql`insert into public.filtered_out (user_id, run_id, source, reason) values (${u}, ${run!.id}, 'simplify', 'test')`;
+  await sql`insert into public.queue_items (user_id, kind, payload, lead_id) values (${u}, 'outreach', '{}'::jsonb, ${lead!.id})`;
+  await sql`insert into public.postings (user_id, source, external_id, company_name, title, url)
+            values (${u}, 'greenhouse', ${"p-" + u}, 'Acme', 'SWE', 'https://example.com/job')`;
+  await sql`insert into public.notifications (user_id, kind, title) values (${u}, 'new_leads', 'Test')`;
+  await sql`insert into public.inbox_items (user_id, gmail_message_id, received_at, summary, application_id)
+            values (${u}, ${"m-" + u}, now(), 'Recruiter asks for times', ${app!.id})`;
+  await sql`insert into public.company_aliases (user_id, alias, company_name) values (${u}, 'twitch', 'Amazon')`;
   await sql`insert into public.import_keys (user_id, name, prefix, key_hash)
             values (${u}, 'Seed key', 'jhc_seed', ${"seedhash-" + u})`;
   return {

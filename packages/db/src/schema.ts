@@ -87,7 +87,12 @@ export const outreachStatus = pgEnum("outreach_status", [
   "follow_up_due",
   "closed",
 ]);
-export const runType = pgEnum("run_type", ["daily", "manual", "outreach", "test"]);
+export const runType = pgEnum("run_type", ["daily", "manual", "outreach", "test", "job_search", "tracking", "fetch"]);
+/** Work the app hands to the user's AI (D16): pasted job links, outreach requests, company research. */
+export const queueKind = pgEnum("queue_kind", ["job_link", "outreach", "research_company"]);
+export const queueStatus = pgEnum("queue_status", ["open", "claimed", "done", "failed", "cancelled"]);
+/** Postings the app fetched itself (D19), waiting for the user's AI to judge. */
+export const postingStatus = pgEnum("posting_status", ["new", "handed_out", "judged"]);
 export const runStatus = pgEnum("run_status", ["queued", "running", "succeeded", "failed", "cancelled"]);
 
 // ---------- Access ----------
@@ -209,6 +214,12 @@ export const runs = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     summary: text("summary"),
     errors: jsonb("errors").notNull().default(sql`'[]'::jsonb`),
+    /** How results arrived: connector, link, upload or app (the app's own fetch). */
+    channel: text("channel"),
+    searchConfigId: uuid("search_config_id"),
+    /** { leadsAdded, duplicates, filteredOut, eventsRecorded, ... } */
+    counts: jsonb("counts").notNull().default(sql`'{}'::jsonb`),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [unique("runs_id_user_id_key").on(t.id, t.userId), index().on(t.userId, t.createdAt)],
@@ -244,6 +255,15 @@ export const leads = pgTable(
     status: leadStatus("status").notNull().default("not_applied"),
     statusChangedAt: timestamp("status_changed_at", { withTimezone: true }).notNull().defaultNow(),
     dedupeKey: text("dedupe_key").notNull(),
+    /** The run that added it (connector / import link / upload). */
+    runId: uuid("run_id"),
+    searchConfigId: uuid("search_config_id"),
+    /** One line on why it's a good fit, written by the user's AI. */
+    why: text("why"),
+    /** The 0–1 factor values the AI reported; the app works out score and band from them (D4). */
+    scoreFactors: jsonb("score_factors").notNull().default(sql`'{}'::jsonb`),
+    /** When the AI last confirmed the posting is live. */
+    verifiedLiveAt: timestamp("verified_live_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -299,6 +319,7 @@ export const applicationEvents = pgTable(
       columns: [t.applicationId, t.userId],
       foreignColumns: [applications.id, applications.userId],
     }).onDelete("cascade"),
+    unique("application_events_user_message").on(t.userId, t.gmailMessageId),
   ],
 );
 
@@ -317,6 +338,12 @@ export const contacts = pgTable(
     linkedinUrl: text("linkedin_url"),
     email: text("email"),
     source: text("source"),
+    /** Public page where the contact was found (required for contacts found by the AI, D20). */
+    sourceUrl: text("source_url"),
+    /** Facts from sources only. */
+    notes: text("notes"),
+    /** Confirmed by the user before drafting (D20). */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     /** Normalized company + name. Stops re-imports from duplicating contacts. */
     dedupeKey: text("dedupe_key"),
     createdAt: createdAt(),
@@ -341,6 +368,8 @@ export const outreach = pgTable(
     connectionNote: text("connection_note"),
     followUpMessage: text("follow_up_message"),
     emailDraftId: text("email_draft_id"),
+    emailSubject: text("email_subject"),
+    emailBody: text("email_body"),
     status: outreachStatus("status").notNull().default("drafted"),
     dateSent: date("date_sent"),
     followUpDue: date("follow_up_due"),
@@ -432,6 +461,108 @@ export const filteredOut = pgTable(
  * Tables whose rows belong to one user. Each gets the standard owner policy in
  * 0001_rls.sql. The RLS tests iterate over this list.
  */
+/** Per-user queue of work for the user's AI (D16). */
+export const queueItems = pgTable(
+  "queue_items",
+  {
+    id: id(),
+    userId: userId(),
+    kind: queueKind("kind").notNull(),
+    status: queueStatus("status").notNull().default("open"),
+    /** job_link: { url }; outreach: { leadId, note }; research_company: { company } */
+    payload: jsonb("payload").notNull().default(sql`'{}'::jsonb`),
+    leadId: uuid("lead_id"),
+    resultNote: text("result_note"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.userId, t.status),
+    foreignKey({ columns: [t.leadId, t.userId], foreignColumns: [leads.id, leads.userId] }).onDelete("set null"),
+  ],
+);
+
+/** Postings the app fetched itself (D19) for the user's AI to judge. */
+export const postings = pgTable(
+  "postings",
+  {
+    id: id(),
+    userId: userId(),
+    /** simplify, greenhouse, ashby, lever */
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    companyName: text("company_name").notNull(),
+    title: text("title").notNull(),
+    location: text("location"),
+    url: text("url").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }),
+    details: jsonb("details").notNull().default(sql`'{}'::jsonb`),
+    status: postingStatus("status").notNull().default("new"),
+    handedOutAt: timestamp("handed_out_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("postings_user_source_external").on(t.userId, t.source, t.externalId), index().on(t.userId, t.status)],
+);
+
+/** In-app notifications; the morning digest emails the unsent ones (D5). */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: userId(),
+    /** new_application, status_change, auto_rejected, needs_reply, new_leads, no_run, follow_up_due */
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    link: text("link"),
+    /** Stops the same event creating two notifications. */
+    dedupeKey: text("dedupe_key"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("notifications_user_dedupe").on(t.userId, t.dedupeKey), index().on(t.userId, t.createdAt)],
+);
+
+/** Emails from real people that need a reply (spec §3.1 step 5). Message id + summary only. */
+export const inboxItems = pgTable(
+  "inbox_items",
+  {
+    id: id(),
+    userId: userId(),
+    gmailMessageId: text("gmail_message_id").notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    fromLabel: text("from_label"),
+    companyName: text("company_name"),
+    /** Short summary only, never the body (hard rule). */
+    summary: text("summary").notNull(),
+    applicationId: uuid("application_id"),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("inbox_items_user_message").on(t.userId, t.gmailMessageId),
+    foreignKey({ columns: [t.applicationId, t.userId], foreignColumns: [applications.id, applications.userId] }).onDelete(
+      "set null",
+    ),
+  ],
+);
+
+/** Company name aliases for matching emails to applications (e.g. Twitch → Amazon). */
+export const companyAliases = pgTable(
+  "company_aliases",
+  {
+    id: id(),
+    userId: userId(),
+    /** Normalized (lower-case, trimmed) alias. */
+    alias: text("alias").notNull(),
+    companyName: text("company_name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("company_aliases_user_alias").on(t.userId, t.alias)],
+);
+
 export const USER_OWNED_TABLES = [
   "tracks",
   "profiles",
@@ -446,6 +577,11 @@ export const USER_OWNED_TABLES = [
   "search_configs",
   "search_config_versions",
   "filtered_out",
+  "queue_items",
+  "postings",
+  "notifications",
+  "inbox_items",
+  "company_aliases",
 ] as const;
 
 /**

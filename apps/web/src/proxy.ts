@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth/"];
+// /api/mcp, /api/import and /api/cron check an import key or the cron secret themselves.
+const PUBLIC_PATHS = ["/login", "/auth/", "/api/mcp", "/api/import", "/api/cron/"];
 
 /**
  * Runs before every page: refreshes the Supabase session cookie and sends
