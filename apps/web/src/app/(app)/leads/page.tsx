@@ -8,7 +8,7 @@ import { LeadsView, type LeadRow } from "./leads-view";
 export const metadata = { title: "Leads · Job Hunt Copilot" };
 
 const COLUMNS =
-  "id, company_name, role_title, location, track, source, status, priority_band, score, posted_at, created_at, status_changed_at, apply_url, source_url, notes, notes_raw";
+  "id, company_name, role_title, location, track, source, status, priority_band, score, score_breakdown, why, verified_live_at, visa_note, experience_req, comp_range, posted_at, created_at, status_changed_at, apply_url, source_url, notes, notes_raw";
 
 export default function LeadsPage() {
   return (

@@ -3,6 +3,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { PageHeader } from "@/components/page-header";
 import { ImportView } from "./import-view";
+import { ResultsUpload } from "./results-upload";
 
 export const metadata = { title: "Import · Job Hunt Copilot" };
 
@@ -23,6 +24,7 @@ async function ImportPageContent() {
         subtitle="Bring in your Google Sheet. In Sheets: File → Download → Comma-separated values (.csv), once per tab (Jobs, Job leads, Outreach)."
       />
       <ImportView />
+      <ResultsUpload />
     </div>
   );
 }

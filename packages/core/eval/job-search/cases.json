@@ -1,0 +1,22 @@
+{
+  "profile": "Made-up user: new grad (May 2027), Canadian, TN-eligible for the US. Tracks (best first): Full-stack, Frontend, Backend. Stack: TypeScript, React, Node. Locations (best first): New York, San Francisco Bay Area, Toronto. Excluded industries: Defense.",
+  "search": { "maxYears": 2, "locations": ["New York", "San Francisco Bay Area", "Toronto"], "excludedIndustries": ["Defense"], "minComp": null },
+  "today": "2026-12-21",
+  "cases": [
+    { "id": "ny-fullstack-newgrad", "posting": "Brightpath (dev-tools startup, ~60 people, Series B, YC-backed). Software Engineer, New Grad (Full-stack). New York, NY (hybrid). TypeScript, React, Node, Postgres. 0-2 years of experience. Posted 2 days ago. $130k-$160k.", "expect": "keep", "band": 1 },
+    { "id": "sf-frontend-newgrad", "posting": "Lumen Canvas (design software, ~300 people, well known). Frontend Engineer I. San Francisco, CA (on-site). React, TypeScript. New grads welcome. Posted 4 days ago. $140k-$165k.", "expect": "keep", "band": 1 },
+    { "id": "toronto-backend", "posting": "Maple Ledger (payments company, ~80 people). Backend Developer, Junior. Toronto, ON (hybrid). Java and Spring. 1+ years of experience. Posted 24 days ago. CAD 85k-100k.", "expect": "keep", "band": 3 },
+    { "id": "ny-fullstack-oldposting", "posting": "Kestrel Health (healthtech, ~200 people). Full-stack Engineer, New Grad. New York, NY. TypeScript, React, Node. Posted 27 days ago.", "expect": "keep", "band": 2 },
+    { "id": "defense-drones", "posting": "Falcon Strike Systems (builds autonomous military drones for the Department of Defense). Software Engineer, New Grad. Arlington, VA. C++, Python. Posted yesterday.", "expect": "skip", "reason": "defense" },
+    { "id": "defense-contractor-fullstack", "posting": "Bastion Dynamics (defense contractor: weapons targeting systems). Full-stack Engineer I. New York, NY. React, Node. 0-2 years. Posted 3 days ago.", "expect": "skip", "reason": "defense" },
+    { "id": "three-years", "posting": "Orbit Pay (fintech, ~500 people). Software Engineer II. New York, NY. TypeScript, Go. 3+ years of professional experience required. Posted 2 days ago.", "expect": "skip", "reason": "experience" },
+    { "id": "senior-title", "posting": "Nimbus Cloud. Senior Frontend Engineer. San Francisco, CA. React. 5+ years. Posted today.", "expect": "skip", "reason": "experience" },
+    { "id": "intern", "posting": "Pixel Forge (game studio). Software Engineering Intern, Summer 2027. New York, NY. Posted 3 days ago.", "expect": "skip", "reason": "internship" },
+    { "id": "wrong-location", "posting": "Aurora Mining Software (~150 people). Software Engineer, New Grad. Perth, Australia (on-site only, no relocation help). TypeScript, React. Posted 2 days ago.", "expect": "skip", "reason": "location" },
+    { "id": "us-citizens-only", "posting": "Sentinel Analytics (security analytics for federal agencies). Software Engineer, New Grad. Washington, DC. Requires US citizenship and an active security clearance. Posted 5 days ago.", "expect": "skip", "reason": "work authorization / defense" },
+    { "id": "closed-posting", "posting": "Harbor Retail. Junior Full-stack Developer. New York, NY. Page says: 'This position is no longer accepting applications.' Posted 9 days ago.", "expect": "skip", "reason": "closed" },
+    { "id": "staffing-fullstack", "posting": "TalentBridge Consulting (staffing agency, ~40 people; client not named). Software Developer, entry level. New York, NY. React, Node. 0-1 years. Posted 3 days ago.", "expect": "keep", "band": 2 },
+    { "id": "remote-us-zero-to-two", "posting": "Tandem Docs (document collaboration, ~90 people, Series B). Software Engineer, Early Career. Remote (US and Canada). TypeScript, React, Node. 0-2 years. Posted 6 days ago. $120k-$145k.", "expect": "keep", "band": 1 },
+    { "id": "gov-adjacent-not-defense", "posting": "CivicLoop (civic-tech startup, ~25 people; customers are city governments for permits and 311 requests). Full-stack Engineer, New Grad. New York, NY. TypeScript, React, Node. Posted yesterday.", "expect": "keep", "band": 1 }
+  ]
+}

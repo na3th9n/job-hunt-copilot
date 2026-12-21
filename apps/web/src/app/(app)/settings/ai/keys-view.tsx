@@ -45,7 +45,7 @@ export function KeysView({ keys }: { keys: ImportKey[] }) {
       <p className="text-sm text-muted-foreground">
         Your own AI (for example Claude Desktop) does the job searching and drafting, and sends the results here. It signs in with an
         <strong className="font-medium text-foreground"> import key</strong>. A key can only read and write your own data, and the app never
-        sends anything for you. Setup steps for Claude arrive in Milestone 4.
+        sends anything for you. Setup steps and the prompts are below.
       </p>
 
       <Section title="Create a key">

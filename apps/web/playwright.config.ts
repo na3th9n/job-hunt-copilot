@@ -9,6 +9,8 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
+  // The specs share one test user and reset its data, so they run one at a time.
+  workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   globalSetup: "./e2e/global-setup.ts",

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { PageHeader } from "@/components/page-header";
@@ -10,6 +11,7 @@ import { useHotkeys } from "@/lib/use-hotkeys";
 import { setLeadStatus } from "./actions";
 import { OutreachButtons } from "./outreach-button";
 import { PasteLink } from "./paste-link";
+import { ScoreBreakdown, breakdownTitle, type StoredBreakdown } from "./score-breakdown";
 
 export type LeadRow = {
   id: string;
@@ -20,7 +22,13 @@ export type LeadRow = {
   source: string;
   status: LeadStatus;
   priority_band: number | null;
-  score: string | null;
+  score: string | number | null;
+  score_breakdown: StoredBreakdown | null;
+  why: string | null;
+  verified_live_at: string | null;
+  visa_note: string | null;
+  experience_req: string | null;
+  comp_range: string | null;
   posted_at: string | null;
   created_at: string;
   status_changed_at: string;
@@ -33,12 +41,15 @@ export type LeadRow = {
 const shortDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }) : "";
 
+const scoreOf = (r: LeadRow) => (r.score == null ? null : Number(r.score));
+
 const columns: ColumnDef<LeadRow, unknown>[] = [
   {
     id: "priority",
     header: "P",
     size: 36,
-    accessorFn: (r) => r.priority_band ?? 9,
+    // Band first, then the higher score within a band.
+    accessorFn: (r) => (r.priority_band ?? 9) * 1000 - (scoreOf(r) ?? -1),
     cell: ({ row }) =>
       row.original.priority_band ? (
         <span className={row.original.priority_band === 1 ? "font-bold text-highlight" : "text-muted-foreground"}>
@@ -49,7 +60,37 @@ const columns: ColumnDef<LeadRow, unknown>[] = [
       ),
   },
   { accessorKey: "company_name", header: "Company", size: 170, cell: ({ getValue }) => <span className="font-medium">{getValue() as string}</span> },
-  { accessorKey: "role_title", header: "Role" },
+  {
+    id: "score",
+    header: "Score",
+    size: 64,
+    accessorFn: (r) => scoreOf(r) ?? -1,
+    sortDescFirst: true,
+    cell: ({ row }) => {
+      const s = scoreOf(row.original);
+      return s == null ? (
+        <span className="text-muted-foreground">–</span>
+      ) : (
+        <span className="tabular-nums" title={breakdownTitle(row.original.score_breakdown)} data-testid="lead-score">
+          {Math.round(s)}
+        </span>
+      );
+    },
+  },
+  {
+    accessorKey: "role_title",
+    header: "Role",
+    cell: ({ row }) => (
+      <div className="min-w-0">
+        <div>{row.original.role_title}</div>
+        {row.original.why && (
+          <div className="truncate text-xs text-muted-foreground" title={row.original.why} data-testid="lead-why">
+            {row.original.why}
+          </div>
+        )}
+      </div>
+    ),
+  },
   { accessorKey: "location", header: "Location", size: 150, cell: ({ getValue }) => <span className="text-muted-foreground">{(getValue() as string) ?? ""}</span> },
   { accessorKey: "track", header: "Track", size: 100, cell: ({ getValue }) => <span className="text-muted-foreground">{(getValue() as string) ?? ""}</span> },
   {
@@ -100,7 +141,7 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
         (!track || l.track === track) &&
         (!location || l.location === location) &&
         (!source || l.source === source) &&
-        (!q || `${l.company_name} ${l.role_title} ${l.location ?? ""} ${l.notes_raw ?? ""}`.toLowerCase().includes(q)),
+        (!q || `${l.company_name} ${l.role_title} ${l.location ?? ""} ${l.why ?? ""} ${l.notes_raw ?? ""}`.toLowerCase().includes(q)),
     );
   }, [leads, status, priority, track, location, source, query]);
 
@@ -184,7 +225,11 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
             </span>
           </span>
         }
-      />
+      >
+        <Link href="/leads/filtered" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-testid="filtered-link">
+          Filtered out →
+        </Link>
+      </PageHeader>
 
       <PasteLink />
 
@@ -253,7 +298,10 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
           <StatusDot status={lead.status} /> {LEAD_STATUS_LABEL[lead.status]}
         </dd>
         <dt className="text-muted-foreground">Priority</dt>
-        <dd>{lead.priority_band ?? "–"}</dd>
+        <dd data-testid="panel-priority">
+          {lead.priority_band ?? "–"}
+          {lead.score != null && <span className="text-muted-foreground"> · score {Math.round(Number(lead.score))}</span>}
+        </dd>
         <dt className="text-muted-foreground">Location</dt>
         <dd>{lead.location ?? "–"}</dd>
         <dt className="text-muted-foreground">Track</dt>
@@ -261,8 +309,44 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
         <dt className="text-muted-foreground">Posted</dt>
         <dd>{lead.posted_at ? shortDate(lead.posted_at) : (n.posted ?? "–")}</dd>
         <dt className="text-muted-foreground">Source</dt>
-        <dd>{LEAD_SOURCE_LABEL[lead.source] ?? lead.source}</dd>
+        <dd>
+          {lead.source_url ? (
+            <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+              {LEAD_SOURCE_LABEL[lead.source] ?? lead.source} ↗
+            </a>
+          ) : (
+            (LEAD_SOURCE_LABEL[lead.source] ?? lead.source)
+          )}
+        </dd>
+        <dt className="text-muted-foreground">Checked live</dt>
+        <dd data-testid="panel-verified">{lead.verified_live_at ? shortDate(lead.verified_live_at) : "–"}</dd>
+        {lead.experience_req && (
+          <>
+            <dt className="text-muted-foreground">Experience</dt>
+            <dd>{lead.experience_req}</dd>
+          </>
+        )}
+        {lead.comp_range && (
+          <>
+            <dt className="text-muted-foreground">Pay</dt>
+            <dd>{lead.comp_range}</dd>
+          </>
+        )}
+        {lead.visa_note && (
+          <>
+            <dt className="text-muted-foreground">Visa</dt>
+            <dd>{lead.visa_note}</dd>
+          </>
+        )}
       </dl>
+
+      {lead.why && (
+        <p className="mt-3 text-sm leading-relaxed" data-testid="panel-why">
+          <span className="text-xs font-medium text-muted-foreground">Why: </span>
+          {lead.why}
+        </p>
+      )}
+      {lead.score_breakdown && <ScoreBreakdown breakdown={lead.score_breakdown} />}
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button size="sm" variant="outline" onClick={() => onStatus("skipped")} disabled={lead.status === "skipped"}>

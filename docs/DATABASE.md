@@ -2,7 +2,7 @@
 
 How the data is organised: which tables exist, what each one holds, and how they connect.
 
-Last updated: 2026-12-15 (Milestone 3). Source of truth: `packages/db/src/schema.ts`.
+Last updated: 2026-12-21 (Milestone 4: new tables for the connector). Source of truth: `packages/db/src/schema.ts`.
 
 ## The diagrams
 
@@ -153,6 +153,66 @@ erDiagram
         jsonb cursor "where the last scan stopped"
     }
 ```
+
+### 4. Connector work (added in Milestone 4)
+
+The connector (D16) needed a few new tables and columns. Milestones 4 to 9 fill them in over time; Milestone 4 uses the lead and run columns and the filtered-out log.
+
+```mermaid
+erDiagram
+    SEARCH_CONFIGS ||--o{ RUNS : "started for"
+    SEARCH_CONFIGS ||--o{ LEADS : "found by"
+    RUNS ||--o{ LEADS : "added"
+    LEADS |o--o{ QUEUE_ITEMS : "work queued for"
+
+    LEADS {
+        uuid id PK
+        uuid run_id "NEW: the run that added it"
+        uuid search_config_id "NEW"
+        text why "NEW: one line on the fit"
+        jsonb score_factors "NEW: the 0-1 values the AI gave"
+        timestamptz verified_live_at "NEW: last checked live"
+    }
+    RUNS {
+        uuid id PK
+        text channel "NEW: connector, link or upload"
+        jsonb counts "NEW: leads added, duplicates..."
+        timestamptz last_activity_at "NEW"
+    }
+    QUEUE_ITEMS {
+        uuid id PK
+        enum kind "job_link, outreach, research_company"
+        enum status "open, claimed, done, failed"
+        jsonb payload
+        uuid lead_id FK
+    }
+    POSTINGS {
+        uuid id PK
+        text source "simplify, greenhouse..."
+        text external_id
+        text url
+        enum status "new, handed out, judged"
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        text kind
+        text title
+        text dedupe_key
+        timestamptz read_at
+    }
+    INBOX_ITEMS {
+        uuid id PK
+        text gmail_message_id "an id and a summary, never the email"
+        text summary
+    }
+    COMPANY_ALIASES {
+        uuid id PK
+        text alias
+        text canonical "e.g. Twitch to Amazon"
+    }
+```
+
+New tables: `queue_items` (links you paste, outreach to draft), `postings` (what the app's own fetch of SimplifyJobs and company job boards found), `notifications`, `inbox_items` (emails that need you, stored as a message id and a short summary only), `company_aliases`. Also new: columns on `leads`, `runs`, `contacts` and `outreach`, and a rule that stops the same email being recorded twice.
 
 ### Your account and settings
 

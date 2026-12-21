@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run test/unit",
-    "test:db": "vitest run test/db"
+    "test:db": "vitest run test/db",
+    "eval:jobs": "tsx eval/job-search/run.ts"
   },
   "dependencies": {
     "@jhc/shared": "workspace:*",
