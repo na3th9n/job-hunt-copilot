@@ -1,7 +1,7 @@
 # Milestone 2: Import + Leads & Applications views (report)
 
 **Dates:** 2026-12-11 → 2026-12-11
-**Status:** Deployed 2026-12-11 (https://job-hunt-copilot-theta.vercel.app), CI green. Waiting for Nathan's QA.
+**Status:** Done. Deployed 2026-12-11, signed off 2026-12-21 (D21).
 
 ## Review card (Nathan: read only this part)
 
@@ -76,7 +76,7 @@ Do these on the **live URL** after the deploy. Tick each one, or write what went
 
 Tip: the CSVs you download contain your data. Keep them out of the repo folder, or delete them after importing.
 
-**Signed off by Nathan:** ☐ yes, date: ____
+**Signed off:** ✅ 2026-12-21, on CI + Claude's QA run (D21: Nathan skips hands-on QA). Not yet tried with Nathan's real Google sign-in and real Sheet (🟨).
 
 ## Database changes
 

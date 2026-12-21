@@ -8,13 +8,13 @@ Full spec: `docs/job-hunt-app-spec.md`. Plan: `docs/ROADMAP.md`. Decisions: `doc
 - **One session per milestone.** At the start of a session:
   1. Read `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/DECISIONS.md` and the previous milestone's report.
   2. **QA gate:** if the previous milestone's report (`docs/milestones/M<n-1>-report.md`) doesn't have Nathan's QA sign-off, stop. Ask him to finish the hands-on QA first, and do not start the new milestone.
-     **Exception (D18, 2026-12-15):** for Milestones 3–9, Claude runs each QA checklist itself and Nathan signs all of them off at the end; plans don't wait for "go"; deploy when everything is green.
+     **Exception (D18 + D21):** from Milestone 2 on, Nathan does no hands-on QA. Claude runs each QA checklist itself (helper agents allowed) and signs the milestone off in the report once CI is green. Plans don't wait for "go"; deploy when everything is green.
   3. If the milestone has an open decision in DECISIONS.md "Still open", settle it with Nathan first.
   4. Write `docs/milestones/M<n>-plan.md` (plain English, acceptance checks, Nathan's QA checklist) and wait for "go".
 - **No permission prompts for routine work:** run commands, install dependencies, run tests and do your own checks without asking. Still ask before anything outward-facing or hard to undo: pushing to GitHub, deploying, creating accounts, anything that sends email, deleting data.
 - **Nathan cares about results, not code.** Report at a high level: what works now, how to try it, risks (see "Reporting to Nathan" below).
 - **Every milestone has automated tests.** CI must be green before handover. Report the pass rate of the evaluation set when AI behavior is involved. The eval set runs locally through Claude Code (`claude -p`) on Nathan's subscription, never in CI and never with a paid API key.
-- **Nathan must do hands-on QA.** Every milestone ends with a checklist he runs against the real running app. The milestone isn't done until he signs it off in the report.
+- **QA (D21):** every milestone still has a QA checklist, but Claude runs it against the real running app and records the results. Nathan doesn't do hands-on QA. List anything only he can check (real Google sign-in, his real data) as 🟨, never as a blocker.
 - **Every milestone gets a report:** `docs/milestones/M<n>-report.md`, using `docs/milestones/TEMPLATE-report.md`.
 - Keep `docs/STATUS.md`, `docs/OVERVIEW.md` and `docs/DECISIONS.md` current at every milestone.
 - **Database changes are always shown to Nathan.** If a milestone adds, removes or changes tables or columns, update the Mermaid diagrams in `docs/DATABASE.md`, and fill in the report's "Database changes" section with a small Mermaid diagram of only the changed tables plus a plain-English list of what changed and why. Render each diagram once to check it draws. If nothing changed, say "No database changes".

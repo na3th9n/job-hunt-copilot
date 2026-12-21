@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-15
 
-**Current milestone:** 3 (Profile, search settings, Connect your AI) is built and tested; Claude ran its QA (D18). M2 and M3 wait for Nathan's end-of-run sign-off. Milestone 1 ✅ signed off 2026-12-11.
+**Current milestone:** 3 (Profile, search settings, Connect your AI) is done and live (signed off on CI + Claude's QA, D21). M2 ✅ too. Milestone 1 ✅ signed off 2026-12-11.
 
 ## What works
 
@@ -29,6 +29,6 @@ Last updated: 2026-12-15
 
 ## Next
 
-Milestone 4: the connector, the Job search prompt and scoring (next session). Nathan signs off M2–M3 at the end of the run (D18).
+Milestone 4: the connector, the Job search prompt and scoring (next session). No hands-on QA from Nathan (D21).
 
 **Plan changed 2026-12-13 (D16):** the app no longer calls the Claude API. Each user's own AI runs the app's prompts and sends results back. The Chrome extension is on hold (D17). See [[AI-APPROACH]].

@@ -1,12 +1,12 @@
 # Milestone 3: Profile, search settings, "Connect your AI" (report)
 
 **Dates:** 2026-12-15 → 2026-12-15
-**Status:** Built, QA run by Claude (D18). Waiting for Nathan's end-of-run sign-off.
+**Status:** Done. Deployed 2026-12-15, QA run by Claude, signed off 2026-12-21 (D21).
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** in **Settings**, edit your profile; create, copy, switch off and delete **searches**; roll a search back to an older version; create and revoke **import keys** for your AI.
-- 🟥 **Test (at the end, about 10 min):** the QA checklist below, on the live site.
+- 🟨 **Optional:** whenever you next use the app, create an import key in Settings → Connect your AI; you'll need it for M4.
 - 🟥 **Decide:** nothing.
 - 🟨 **Risks:** nothing uses the searches or keys yet; your AI starts using them in M4. Score weights are my proposed defaults (skill fit and company tier count most), and you can change them per search.
 - **Tests:** 201 passing (14 shared, 39 importer, 134 database, 14 browser). No AI involved, so no eval set.
@@ -57,7 +57,7 @@ On the live site:
 - [ ] 4. Settings → Connect your AI: create a key. It shows once; after you leave and come back, only its first characters show.
 - [ ] 5. Revoke it: it shows "Revoked". Create a new one and keep it for M4.
 
-**Signed off by Nathan:** ☐ yes, date: ____
+**Signed off:** ✅ 2026-12-21, on CI + Claude's QA run (D21: Nathan skips hands-on QA). Not yet tried with Nathan's real Google sign-in and real Sheet (🟨).
 
 ## Database changes
 

@@ -3,18 +3,21 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-15
+Last updated: 2026-12-21
 
 ## 🟥 Needs you
 
-1. **Nothing urgent.** Per D18 you sign off M2 and M3 (and later milestones) in one pass at the end. When you're ready: **M3 QA** in [[M3-report]] (about 10 min), and **M2 QA:** it's live. Do the checklist in [[M2-report]] on https://job-hunt-copilot-theta.vercel.app (about 25 min), then tick the sign-off. You'll need CSV exports of the Jobs, Job leads and Outreach tabs.
+Nothing needs you right now. M2 and M3 are signed off on the automated tests and Claude's own QA (D21).
 
 ## 🟨 Worth a glance
+
+- Neither your real Google sign-in nor your real Sheet import has been tried yet. If something looks off when you first use the app, tell Claude.
 
 - Optional tidy-up: switch off email/password sign-up in Supabase → Authentication → Providers → Email (only Google is used).
 
 ## Recent changes
 
+- 2026-12-21: you no longer do hands-on QA (D21). M2 and M3 signed off on CI + Claude's QA. `CLAUDE.md` rules updated to match.
 - 2026-12-15: ✅ Milestone 3 built: Settings has Profile, Searches (with version history) and Connect your AI (import keys). What changed:
   - New: [[M3-plan]], [[M3-report]].
   - [[DECISIONS]]: D18 (one-go run, Claude runs QA, you sign off at the end), D19 (app fetches no-AI job sources, was O3), D20 (contacts from public sources, was O2). Nothing left in "Still open".

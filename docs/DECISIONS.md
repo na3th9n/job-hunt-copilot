@@ -146,6 +146,14 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Chose:** The Outreach prompt has the user's AI search public pages (YC pages, team pages, web results linking public LinkedIn profiles) and save each name with its source link. The user confirms before drafting. Pasting a link is the fallback for people they already know.
 - **Considered:** only people the user pastes in.
 
+## D21. No hands-on QA by Nathan (process, replaces the QA part of D18)
+
+- **Date:** 2026-12-21
+- **Chose:** Nathan doesn't run QA checklists. A milestone is signed off when CI is green, Claude (with helper agents) has run its QA checklist on the real app with made-up test accounts, and the results are in the report. This covers M2 onwards. Claude finishes the remaining milestones without stopping.
+- **Considered:** a 5-minute check of only what needs him (real Google sign-in, importing his real Sheet).
+- **Why:** Nathan found the checklists too slow.
+- **Risk accepted:** Google sign-in and his real Sheet data are only tested when he uses the app. Reports still list anything that only he can check, as 🟨, never as a blocker.
+
 ---
 
 ## Still open
