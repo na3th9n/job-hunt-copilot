@@ -154,6 +154,12 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Why:** Nathan found the checklists too slow.
 - **Risk accepted:** Google sign-in and his real Sheet data are only tested when he uses the app. Reports still list anything that only he can check, as 🟨, never as a blocker.
 
+## D22. Use less of Nathan's Claude usage (process)
+
+- **Date:** 2026-12-21
+- **Chose:** one fresh session per milestone, one at a time; build sessions on Sonnet; QA through automated tests with at most one screenshot per new page; only a report per milestone (no plan file), other docs only on big changes. The paused M4–M8 sessions are resumed one at a time to finish their own milestone.
+- **Why:** the long single session plus six parallel sessions used Nathan's usage too fast.
+
 ---
 
 ## Still open
