@@ -44,6 +44,19 @@ Evaluation set: ran 5 of 15 cases (D22): new-grad NYC full-stack → band 1, Tor
 
 Seeded a made-up user, looked at Leads, Filtered out and Connect your AI in the browser: scores, why lines and reasons show as expected.
 
+### Code review
+
+Run after sign-off by the `code-reviewer` agent (D23, Opus) on `01dde26..5e87893`. No 🟥 findings: the hard rules, cross-user isolation (RLS on every tool, DB tests), Zod checks and scoring math all hold.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| `save_leads` update sets `remote_type` without `coalesce`, so a later duplicate with no `remote` resets a known value to "unknown" | ⬜ | Open |
+| Two runs saving the same lead at once can hit the `dedupe_key` unique constraint and fail the whole batch of up to 50 | ⬜ | Open |
+| Excluded companies match only the exact normalized name ("Lockheed Martin Corporation" gets past "Lockheed Martin") | ⬜ | Open |
+| `leads.run_id` and `leads.search_config_id` have no foreign keys (migration 0005); ownership is checked only in app code | ⬜ | Open |
+| Eval set v1 has no cases from Nathan's existing leads, and only 5 of 15 cases were run | ⬜ | Open |
+| This report's "Database changes" section has no small Mermaid diagram | ⬜ | Open |
+
 ## Database changes
 
 Migration `0005` (applied to the live database with this deploy) adds new tables and columns for the connector. Milestone 4 uses the lead and run columns and the filtered-out log. Diagram is in [[DATABASE]] (section 4): new tables `queue_items`, `postings`, `notifications`, `inbox_items`, `company_aliases`; new columns on `leads` (`run_id`, `search_config_id`, `why`, `score_factors`, `verified_live_at`), `runs` (`channel`, `counts`, `last_activity_at`, `search_config_id`), `contacts`, `outreach`.
