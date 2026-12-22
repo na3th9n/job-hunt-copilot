@@ -1,7 +1,7 @@
 # Milestone 7: Daily schedule + digest + shadow mode (report)
 
 **Dates:** 2026-12-21 → 2026-12-22
-**Status:** Built and tested locally. Not pushed or deployed (waiting for Nathan's OK to push). Claude signs off once CI is green (D21).
+**Status:** Done. Pushed and deployed 2026-12-22, CI green. Signed off by Claude (D21).
 
 ## Review card (Nathan: read only this part)
 
@@ -9,8 +9,8 @@
 - **New Today page** (the app now opens on it): notifications newest first with Mark read and Mark all read, a run-health box that turns red when no run from your AI arrived in a day, a "Run my daily jobs now" button, and an on/off switch for the summary email.
 - **Summary email:** sent right after your AI's daily run finishes, so you pick the time by choosing when the scheduled task runs. Only when something changed (new top leads, status changes, emails waiting on your reply, follow-ups due). No run that day = no email.
 - **Shadow mode** (Runs → Shadow mode): upload the old Sheet's CSVs to see jobs found by both, by only the old task, or by only the app, plus application statuses that disagree. Nothing is saved.
-- 🟥 **Before the email works:** a free Resend account plus 4 settings on Vercel (see "Setup Nathan must do" below). Without them the app still works and simply skips the email.
-- 🟥 **Decide:** nothing. Approve the push when you're ready.
+- ✅ **Email setup done:** Resend account plus 4 settings on Vercel. The sender is `onboarding@resend.dev`, so emails only reach your own address until a domain is verified in Resend.
+- 🟥 **Decide:** nothing. 🟨 Next: schedule the Daily run in Claude Desktop.
 - **Tests:** all passing: 105 unit, 108 database, 6 web unit, 20 browser (smoke + M4 + M6 + M7). Code review: no must-fix findings.
 - **Files worth a look:** `packages/core/src/maintenance/digest.ts` (notifications + email), `packages/core/src/prompts/daily.ts` (the Daily run prompt + setup steps), `apps/web/src/app/(app)/today/`, `apps/web/src/app/(app)/runs/shadow/compare.ts`, `apps/web/vercel.json`. Anything under `test/` or `e2e/` is tests.
 
@@ -86,7 +86,7 @@ Not needed (D21). Only Nathan can check (🟨, not blockers):
 - 🟨 The Daily run works as a real Claude Desktop scheduled task with your connectors.
 - 🟨 Shadow mode with your real Sheet exports over 1–2 weeks, then decide when to switch off the old task.
 
-**Signed off:** ☐ by Claude once CI is green.
+**Signed off:** ☑ by Claude, 2026-12-22 (CI green, deployed, cron active).
 
 ## Database changes
 
@@ -99,7 +99,8 @@ No database changes. (Notifications, run channels and counts came with the M4–
 ## Known issues and risks
 
 - 🟨 The email depends on Resend and a verified sending domain. Without a domain it can only reach the Resend account's own address.
-- ⬜ Vercel Hobby allows daily crons only, and its timing can drift by up to an hour.
+- ⬜ Vercel Hobby allows daily crons only, and its timing can drift by up to an hour. Vercel now labels Cron Jobs "legacy" (moving to "Schedules"); ours is active, but it may need migrating later.
+- ⬜ First deploy failed because `CRON_SECRET` had a trailing line break (my copy command); fixed and redeployed. Use `openssl rand -hex 32 | tr -d '\n'` for secrets.
 - ⬜ Supabase free projects pause after a week without activity. The daily cron touches the database every day, which should keep it awake (ROADMAP's "also check").
 - 🟨 The scheduled task only runs while Claude Desktop is open and the computer is awake, because the connector is local (no OAuth yet for Claude's "Add custom connector"). A missed day shows as a red warning on Today and in the email.
 - ⬜ The Daily prompt is long (about 3,100 words) because it carries both full prompts. That's fine for Claude; it may be a lot for smaller AIs.
