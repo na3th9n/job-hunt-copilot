@@ -191,9 +191,19 @@ export const jobsTools = [
         }
         const l = parsed.data;
         const runId = l.runId ?? input.runId;
-        if (l.runId && l.runId !== input.runId) await checkRun(tx, l.runId);
-        const searchId = l.searchId ?? input.searchId ?? (await searchOfRun(runId));
-        const settings = await settingsFor(searchId);
+        let searchId: string | null;
+        let settings: ScoringSettings;
+        try {
+          if (l.runId && l.runId !== input.runId) await checkRun(tx, l.runId);
+          searchId = l.searchId ?? input.searchId ?? (await searchOfRun(runId));
+          settings = await settingsFor(searchId);
+        } catch (e) {
+          // A bad run or search id on one lead must not drop the rest of the batch.
+          if (!(e instanceof ToolError)) throw e;
+          results.push({ index, ...label, status: "rejected", reason: e.message });
+          bump(input.runId, "rejected");
+          continue;
+        }
 
         if (settings.excluded.has(normalize(l.company))) {
           results.push({ index, ...label, status: "rejected", reason: `${l.company} is on the user's excluded companies list.` });
@@ -225,14 +235,16 @@ export const jobsTools = [
         if (existing) {
           const oldPosted = existing.posted_at ? new Date(existing.posted_at as string) : null;
           const newer = !!postedAt && (!oldPosted || postedAt.getTime() > oldPosted.getTime());
-          const gaps = !existing.why || !Object.keys((existing.score_factors as object) ?? {}).length;
+          const hadFactors = Object.keys((existing.score_factors as object) ?? {}).length > 0;
+          const gaps = !existing.why || (!hadFactors && Object.keys(l.factors).length > 0);
           let what = "nothing changed";
-          if (newer || gaps) {
-            // Facts only: never the status, the run that found it, or its key.
+          if (newer) {
+            // Newer posting: refresh its facts. Never the status, the run that found it, or its key.
             await tx`
               update public.leads set
-                remote_type = ${l.remote}, track = coalesce(${l.track ?? null}, track),
-                posted_at = coalesce(${postedAt}, posted_at), source_url = coalesce(${l.sourceUrl ?? null}, source_url),
+                remote_type = case when ${l.remote} = 'unknown' then remote_type else ${l.remote}::public.remote_type end,
+                track = coalesce(${l.track ?? null}, track),
+                posted_at = ${postedAt}, source_url = coalesce(${l.sourceUrl ?? null}, source_url),
                 apply_url = ${l.applyUrl}, visa_note = coalesce(${l.visaNote ?? null}, visa_note),
                 experience_req = coalesce(${l.experienceReq ?? null}, experience_req), comp_range = coalesce(${l.compRange ?? null}, comp_range),
                 notes = ${Object.keys(notes).length ? tx`${tx.json(notes)}` : tx`notes`},
@@ -240,7 +252,17 @@ export const jobsTools = [
                 score_breakdown = ${tx.json(breakdown as never)}, priority_band = ${breakdown.band},
                 verified_live_at = coalesce(${verifiedAt}, verified_live_at)
               where id = ${existing.id}`;
-            what = newer ? "updated with the newer posting details" : "filled in the missing score and notes";
+            what = "updated with the newer posting details";
+          } else if (gaps) {
+            // Older or same-age copy: only fill in what's missing (why, score, notes), keep its link and dates.
+            await tx`
+              update public.leads set
+                notes = case when notes = '{}'::jsonb then ${tx.json(notes)} else notes end,
+                why = coalesce(why, ${l.why}), score_factors = ${tx.json(l.factors)}, score = ${breakdown.score},
+                score_breakdown = ${tx.json(breakdown as never)}, priority_band = ${breakdown.band},
+                verified_live_at = coalesce(${verifiedAt}, verified_live_at)
+              where id = ${existing.id}`;
+            what = "filled in the missing score and notes";
           } else if (verifiedAt) {
             await tx`update public.leads set verified_live_at = ${verifiedAt} where id = ${existing.id}`;
             what = "marked as checked live today";
@@ -266,7 +288,14 @@ export const jobsTools = [
             ${l.sourceUrl ?? null}, ${l.applyUrl}, ${l.visaNote ?? null}, ${l.experienceReq ?? null}, ${l.compRange ?? null},
             ${tx.json(notes)}, ${l.why}, ${tx.json(l.factors)}, ${breakdown.score}, ${tx.json(breakdown as never)}, ${breakdown.band},
             'not_applied', ${key}, ${runId ?? null}, ${searchId}, ${verifiedAt})
+          on conflict (user_id, dedupe_key) do nothing
           returning id`;
+        if (!row) {
+          // Another call saved the same lead a moment ago.
+          results.push({ index, ...label, status: "duplicate", reason: "Already saved by another call a moment ago." });
+          bump(runId, "duplicates");
+          continue;
+        }
         results.push({
           index,
           ...label,

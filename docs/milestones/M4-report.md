@@ -61,6 +61,18 @@ Run after sign-off by the `code-reviewer` agent (D23, Opus) on `01dde26..5e87893
 
 Migration `0005` (applied to the live database with this deploy) adds new tables and columns for the connector. Milestone 4 uses the lead and run columns and the filtered-out log. Diagram is in [[DATABASE]] (section 4): new tables `queue_items`, `postings`, `notifications`, `inbox_items`, `company_aliases`; new columns on `leads` (`run_id`, `search_config_id`, `why`, `score_factors`, `verified_live_at`), `runs` (`channel`, `counts`, `last_activity_at`, `search_config_id`), `contacts`, `outreach`.
 
+## Code review (D23)
+
+Independent review of commit 5e87893: no hard-rule breaks, no cross-user leaks, nothing 🟥.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| One lead with a bad run/search id dropped the whole `save_leads` batch | 🟨 | Fixed: now rejected per lead (test added) |
+| Two calls saving the same new lead at once: second failed | 🟨 | Fixed: reported as duplicate (test added) |
+| Older copy of a lead could overwrite its link, remote type, date | 🟨 | Fixed: older copies only fill missing why/score/notes (test added) |
+| Sheet-imported links aren't checked for http(s) (M2 code; `o` shortcut uses `window.open`) | ⬜ | Left: only your own sheet can inject it; worth fixing in a later milestone |
+| Filtered-out log repeats identical rows across runs | ⬜ | Left: cosmetic |
+
 ## Known gaps
 
 - `get_new_postings` / `mark_postings_judged` don't exist yet (a later milestone); the prompt describes them.

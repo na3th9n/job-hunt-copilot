@@ -161,8 +161,39 @@ describe("save_leads", () => {
     expect(r).toMatchObject({ ok: false });
     expect(!r.ok && r.error).toMatch(/Run .* not found/);
     const [s] = await sql`insert into public.search_configs (user_id, name, settings) values (${b.id}, 'B', '{}'::jsonb) returning id`;
-    const r2 = await call(a, "save_leads", { searchId: s!.id, leads: [lead({ company: "Sneaky 2" })] });
-    expect(!r2.ok && r2.error).toMatch(/Search .* not found/);
+    const r2 = await must<SaveResult>(a, "save_leads", { searchId: s!.id, leads: [lead({ company: "Sneaky 2" })] });
+    expect(r2.results[0]).toMatchObject({ status: "rejected" });
+    expect(r2.results[0]!.reason).toMatch(/Search .* not found/);
+  });
+
+  it("one lead with a bad run or search id is rejected without dropping the rest", async () => {
+    const { runId } = await must<{ runId: string }>(b, "start_run", { kind: "job_search" });
+    const r = await must<SaveResult>(a, "save_leads", {
+      leads: [lead({ company: "Fine Co" }), lead({ company: "Bad Run Co", runId }), lead({ company: "Bad Search Co", searchId: "99999999-9999-4999-8999-999999999999" })],
+    });
+    expect(r.results.map((x) => x.status)).toEqual(["added", "rejected", "rejected"]);
+    expect(r.results[1]!.reason).toMatch(/Run .* not found/);
+    expect(r.results[2]!.reason).toMatch(/Search .* not found/);
+  });
+
+  it("an older copy of a lead doesn't overwrite its link or remote type", async () => {
+    const first = await must<SaveResult>(a, "save_leads", { leads: [lead({ company: "Stable Co", remote: "remote", postedAt: "2026-12-10" })] });
+    const id = first.results[0]!.leadId!;
+    await sql`update public.leads set why = null where id = ${id}`;
+    await must(a, "save_leads", { leads: [lead({ company: "Stable Co", remote: "unknown", postedAt: "2026-12-01", applyUrl: "https://x.com/stale" })] });
+    const [row] = await sql`select remote_type, apply_url, posted_at, why from public.leads where id = ${id}`;
+    expect(row!.remote_type).toBe("remote");
+    expect(row!.apply_url).not.toBe("https://x.com/stale");
+    expect(new Date(row!.posted_at).toISOString().slice(0, 10)).toBe("2026-12-10");
+    expect(row!.why).not.toBeNull();
+  });
+
+  it("two calls saving the same new lead at once: one adds, the other reports a duplicate", async () => {
+    const [x, y] = await Promise.all([
+      must<SaveResult>(a, "save_leads", { leads: [lead({ company: "Race Co" })] }),
+      must<SaveResult>(a, "save_leads", { leads: [lead({ company: "Race Co" })] }),
+    ]);
+    expect([x.added, y.added].sort()).toEqual([0, 1]);
   });
 
   it("a batch can use $run from start_run", async () => {
