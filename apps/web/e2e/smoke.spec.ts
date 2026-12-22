@@ -13,7 +13,7 @@ test("signed-out visitors are sent to sign-in", async ({ page }) => {
 test("an allow-listed user sees the app shell and every page loads", async ({ page, context }) => {
   await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/leads$/);
+  await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByTestId("user-name")).toHaveText("E2E Allowed User");
   for (const name of ["Leads", "Applications", "Outreach", "Runs", "Settings"]) {
     await page.getByRole("link", { name }).click();

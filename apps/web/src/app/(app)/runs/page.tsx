@@ -19,8 +19,8 @@ async function RunsPageContent() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("runs")
-    .select("id, type, status, steps, started_at, finished_at, summary, errors, created_at")
+    .select("id, type, status, steps, started_at, finished_at, summary, errors, created_at, channel, counts, last_activity_at")
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(50);
   return <RunsLive userId={user.id} initialRuns={(data ?? []) as RunRow[]} />;
 }
