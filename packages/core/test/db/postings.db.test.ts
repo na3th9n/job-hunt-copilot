@@ -69,8 +69,9 @@ describe("fetchSources", () => {
     const titles = pa.map((p) => `${p.company_name} | ${p.title}`).sort();
     expect(titles).toEqual(
       [
-        // SimplifyJobs: Acme's first role is already a lead; Bigco needs U.S. citizenship (skipped by default)
+        // SimplifyJobs: Acme's first role is already a lead. Bigco needs U.S. citizenship: kept, and flagged for the AI.
         "Acme Widgets | Frontend Engineer – Early Career",
+        "Bigco | Software Development Engineer New Grad",
         "Maple Systems | Junior Backend Developer",
         "Data Labs | Machine Learning Engineer, New Grad",
         // Greenhouse: senior and sales roles filtered out
@@ -81,6 +82,7 @@ describe("fetchSources", () => {
       ].sort(),
     );
     expect(pa.every((p) => p.status === "new")).toBe(true);
+    expect(pa.find((p) => p.company_name === "Bigco")!.details).toMatchObject({ citizenshipRequired: true });
 
     // b only wants Toronto: Maple Systems (Toronto) plus the roles open to remote work
     const pb = await postingsOf(b);
@@ -93,11 +95,11 @@ describe("fetchSources", () => {
     const [run] = await sql`select * from public.runs where user_id = ${a.id} and type = 'fetch' order by created_at desc limit 1`;
     expect(run!.channel).toBe("app");
     expect(run!.status).toBe("succeeded");
-    expect(run!.counts).toMatchObject({ postingsAdded: 6, alreadyLeads: 1, sourceErrors: 1 });
+    expect(run!.counts).toMatchObject({ postingsAdded: 7, alreadyLeads: 1, sourceErrors: 1 });
     expect((run!.errors as Array<{ step: string }>)[0]!.step).toMatch(/lever\/broken/);
     expect((run!.steps as Array<{ name: string; status: string }>).some((s) => s.status === "failed")).toBe(true);
-    expect(run!.summary).toMatch(/6 new/);
-    expect(first).toMatchObject({ users: 1, postingsAdded: 6, sourceErrors: 1 });
+    expect(run!.summary).toMatch(/7 new/);
+    expect(first).toMatchObject({ users: 1, postingsAdded: 7, sourceErrors: 1 });
   });
 
   it("a second run adds nothing and never resets a posting's status", async () => {
@@ -122,9 +124,9 @@ describe("fetchSources", () => {
     const res = await fetchSourcesWith(sql, { now: NOW, log: () => {}, fetchImpl: fakeFetch().fetchImpl, userId: d.id, dailyCap: 2 });
     expect(res.postingsAdded).toBe(2);
     const [run] = await sql`select counts from public.runs where user_id = ${d.id} and type = 'fetch'`;
-    expect(run!.counts).toMatchObject({ postingsAdded: 2, overCap: 2 });
-    // newest first: Acme Platform (2 days) and Data Labs (3 days) make it; Maple (5 days) and Acme Frontend (30 days) wait
-    expect((await postingsOf(d)).map((p) => p.title).sort()).toEqual(["Machine Learning Engineer, New Grad", "Software Engineer 1 - Platform"]);
+    expect(run!.counts).toMatchObject({ postingsAdded: 2, overCap: 3 });
+    // newest first: Bigco (today) and Acme Platform (2 days) make it; Data Labs, Maple and Acme Frontend wait
+    expect((await postingsOf(d)).map((p) => p.title).sort()).toEqual(["Software Development Engineer New Grad", "Software Engineer 1 - Platform"]);
   });
 });
 
@@ -134,10 +136,10 @@ describe("get_new_postings / mark_postings_judged", () => {
     expect(r1.postings).toHaveLength(4);
     const dates = r1.postings.map((p) => p.postedAt ?? "");
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(r1.remaining).toBe(2);
+    expect(r1.remaining).toBe(3);
     const r2 = await must<{ postings: Array<{ id: string }> }>(a, "get_new_postings", {});
-    expect(r2.postings).toHaveLength(2);
-    expect(new Set([...r1.postings, ...r2.postings].map((p) => p.id)).size).toBe(6);
+    expect(r2.postings).toHaveLength(3);
+    expect(new Set([...r1.postings, ...r2.postings].map((p) => p.id)).size).toBe(7);
     const r3 = await must<{ postings: unknown[] }>(a, "get_new_postings", {});
     expect(r3.postings).toHaveLength(0);
     // b's are all judged; b never sees a's

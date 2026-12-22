@@ -8,7 +8,7 @@
 - **You can now:** paste a job link on Leads and your AI fills it in on its next run. The app also checks SimplifyJobs and your company job boards (Greenhouse, Ashby, Lever) by itself every morning, so your AI gets fresh postings without searching.
 - **Tidying is automatic:** leads untouched for 30 days (or your search's own limit) become Expired. Leads that match an application become Applied. Skipped and On hold are never touched.
 - 🟨 **Try it:** Leads → "Paste a job link". "Check job sources now" next to it runs the check right away.
-- 🟨 **Risks:** if SimplifyJobs changes its page layout, the check fails loudly on the Runs page (it never fails silently). Jobs that require U.S. citizenship are skipped, and there's no setting to change that yet.
+- 🟨 **Risks:** if SimplifyJobs changes its page layout, the check fails loudly on the Runs page (it never fails silently).
 - 🟥 **Decide:** nothing. Approve the push when you're ready.
 - **Tests:** all passing (unit, database and browser). New eval cases: 3 of 4 passed (one borderline miss, see below).
 
@@ -21,7 +21,7 @@
 | Piece | What it does |
 |---|---|
 | Job sources (`core/src/sources/`) | Reads the SimplifyJobs new-grad list (only the open Software Engineering and Data Science / AI / ML roles). "↳" means "same company as above". Closed (🔒) rows are skipped, and the 🇺🇸 / 🛂 / 🎓 flags are kept as fields. It also reads the public Greenhouse, Ashby and Lever job APIs. Everything is turned into one shape. |
-| Quick filter (`prefilter.ts`) | Before your AI sees anything, drops obvious misfits using each search's own settings: excluded companies (search and profile), skip words, senior titles, internships and co-ops, titles with no matching word, postings older than the look-back, U.S. citizenship required, and wrong locations (loose matching: SF ↔ Bay Area, state codes for "United States", remote is fine unless the search is on-site only). When in doubt it keeps the posting, because the AI does the real judging. |
+| Quick filter (`prefilter.ts`) | Before your AI sees anything, drops obvious misfits using each search's own settings: excluded companies (search and profile), skip words, senior titles, internships and co-ops, titles with no matching word, postings older than the look-back, and wrong locations (loose matching: SF ↔ Bay Area, state codes for "United States", remote is fine unless the search is on-site only). When in doubt it keeps the posting, because the AI does the real judging. Jobs needing U.S. citizenship are **kept** and flagged, and your AI decides from your profile's work authorization (changed at Nathan's request, 2026-12-22). |
 | Daily fetch (`maintenance/fetch.ts`) | Part of the existing morning cron. Each source is fetched once per run and shared, up to 8 at a time, with a 20-second limit each. One broken source never stops the others. Postings that are already leads (same key as everywhere else) or already applied to are skipped. New ones are saved as "new", at most 300 per user per day, newest first. A re-fetch never changes a posting's status. Each user gets a "fetch" run on the Runs page with counts, steps and any failed source. Runs cut off after 15 minutes are closed. |
 | Connector tools | `get_new_postings` (optionally for one search, newest first, at most 100, each handed out once; ones not judged within 2 days come back) and `mark_postings_judged` (`ids` and `keptIds`). |
 | Lead upkeep (`maintenance/upkeep.ts`) | Expiry, strictly older than the search's `expiryDays` (default 30), using the posted date, or the added date if there's no posted date. Applied matching on company (ignoring "Inc.", "LLC" and so on) plus role, which also links the application to the lead. Applied matching runs first, so a lead you applied to never expires. |
@@ -33,6 +33,15 @@
 - `prompts/jobSearch.ts`: the two sentences about `get_new_postings` / `mark_postings_judged` now give the exact inputs (`searchId`, `limit`, `ids`, `keptIds`, `runId`) and say to call again while `remaining` > 0. The rest is unchanged.
 - `connector/tools/core.ts` (`get_queue`): **bug fix.** Asking for 2 items could hand out all 5, because Postgres can re-run a `LIMIT … FOR UPDATE SKIP LOCKED` sub-select inside `UPDATE … WHERE id IN (…)`. It now uses a materialized CTE, the same as `get_new_postings`. The new test `queue-links.db.test.ts` caught it.
 - `eval/job-search/cases.json`: 4 new cases (YC page, YC founding/senior, stale aggregator listing, Toronto via web search).
+
+## Files worth a look
+
+If you only open a few files in the changes tab, open these. Everything under `test/`, `fixtures/` and `e2e/` is tests.
+
+- `packages/core/src/sources/prefilter.ts`: what the app throws away before your AI sees it (the rules most worth checking)
+- `packages/core/src/maintenance/upkeep.ts`: when leads expire or become Applied
+- `apps/web/src/app/(app)/leads/paste-link.tsx`: the Paste a job link box you'll see
+- `packages/core/src/prompts/jobSearch.ts`: the 2 changed sentences in the prompt your AI reads
 
 ## How it was tested
 
@@ -90,7 +99,6 @@ None new. This milestone implements D19 (the app fetches the job sources that ne
 
 ## Known issues and risks
 
-- There's no setting for "U.S. citizenship required". Those postings are always skipped. Adding the setting needs a change to `SearchSettings` in `packages/shared`.
 - Ashby and Lever don't give the company name, so it's made from the board name ("open-ai" → "Open Ai"). The AI sees the real name on the posting.
 - If the SimplifyJobs README layout changes, the fetch fails with "no readable rows" on the Runs page rather than silently finding nothing.
 - The `get_queue` fix touched a shared M4-era file. Behavior is the same except that the limit is now honored.

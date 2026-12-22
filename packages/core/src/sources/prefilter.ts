@@ -11,7 +11,10 @@ export type DropReason = "excluded_company" | "excluded_keyword" | "not_a_match"
 
 export type PrefilterOptions = {
   now: Date;
-  /** Drop postings marked "U.S. citizenship required" (spec: a setting, default skip). */
+  /**
+   * Drop postings marked "U.S. citizenship required". Off by default (Nathan, 2026-12-22): they are kept,
+   * flagged in details.citizenshipRequired, and the user's AI decides from the profile's work authorization.
+   */
   skipCitizenshipRequired?: boolean;
   /** Extra companies to skip (e.g. the profile's excluded companies). */
   excludedCompanies?: string[];
@@ -109,7 +112,7 @@ export function prefilter(p: SourcePosting, s: SearchSettings, opts: PrefilterOp
   const excluded = [...s.excludedCompanies, ...(opts.excludedCompanies ?? [])].map(normalize).filter(Boolean);
   if (excluded.includes(company)) return "excluded_company";
 
-  if (opts.skipCitizenshipRequired !== false && p.details.citizenshipRequired === true) return "citizenship";
+  if (opts.skipCitizenshipRequired === true && p.details.citizenshipRequired === true) return "citizenship";
 
   const include = s.includeKeywords.map(normalize).filter(Boolean);
   const wantsIntern = include.some((w) => INTERN.test(w));

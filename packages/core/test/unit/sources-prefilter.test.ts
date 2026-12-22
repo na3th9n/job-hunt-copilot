@@ -51,9 +51,9 @@ describe("prefilter", () => {
     expect(run({ postedAt: new Date(NOW.getTime() - 8 * DAY) }, { lookbackDays: 10 })).toBeNull();
     expect(run({ postedAt: null })).toBeNull();
   });
-  it("U.S.-citizenship-required postings are skipped by default", () => {
-    expect(run({ details: { citizenshipRequired: true } })).toBe("citizenship");
-    expect(run({ details: { citizenshipRequired: true } }, {}, { skipCitizenshipRequired: false })).toBeNull();
+  it("U.S.-citizenship-required postings are kept by default (only skipped when asked)", () => {
+    expect(run({ details: { citizenshipRequired: true } })).toBeNull();
+    expect(run({ details: { citizenshipRequired: true } }, {}, { skipCitizenshipRequired: true })).toBe("citizenship");
   });
   it("locations: loose match, remote passes unless on-site only", () => {
     expect(run({ location: "Toronto, ON, Canada" }, { locations: ["Toronto"] })).toBeNull();
