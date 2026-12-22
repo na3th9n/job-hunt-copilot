@@ -10,7 +10,7 @@
 - **30-day rule, automatic:** "Applied" with no word for more than 30 days becomes "Rejected", with a note. It's skipped when someone at that company has replied to your outreach.
 - 🟨 **Try it:** connect Gmail in Claude, run the Application tracking prompt once, then check Applications and Inbox.
 - 🟥 **Decide:** nothing. Approve the push when you're ready.
-- **Tests:** all passing (unit and database tests; the browser test is written). Eval set: 17 of 17 made-up emails sorted correctly.
+- **Tests:** all passing (unit, database and browser tests). Eval set: 17 of 17 made-up emails sorted correctly.
 - **Files worth a look:** `packages/core/src/connector/tools/tracking.ts` (what each email does), `packages/core/src/tracking/match.ts` (matching), `packages/core/src/maintenance/auto-reject.ts` (30-day rule), `packages/core/src/prompts/tracking.ts` (the prompt), `apps/web/src/app/(app)/inbox/inbox-view.tsx`. Anything under `test/`, `eval/` or `e2e/` is tests.
 
 ---
@@ -43,7 +43,7 @@
 | `core/test/db/tracking.db.test.ts` (25) | Each email kind's effect, alias matching, Inbox items, create-from-confirmation + lead Applied, rejection → lead Closed, confirmation + rejection in one batch, duplicates (events, Inbox, created applications), body refusal saves nothing, input checks, run counts, isolation between users (including passing another user's application id), re-applying next cycle, reopening after auto-reject | ✅ |
 | `core/test/db/auto-reject.db.test.ts` (7) | 31 days → rejected with note, event and notification; exactly 30 days left alone; created date used when no applied date; a later email or Inbox item blocks it; a replied outreach blocks it (via contact company or application), sent-only doesn't; other statuses untouched; other users untouched; second run changes nothing | ✅ |
 | Whole core suite | Nothing else broke | ✅ 241/241 |
-| `apps/web/e2e/m6.spec.ts` | Events posted through `/api/import` change the status and fill the Inbox; a pasted body is refused; Mark done, undo, done sticks after reload; aliases add/remove | Written, not run here (the parent runs all browser tests together) |
+| `apps/web/e2e/m6.spec.ts` | Events posted through `/api/import` change the status and fill the Inbox; a pasted body is refused; Mark done, undo, done sticks after reload; aliases add/remove | ✅ 2/2 (run on a clean copy of the commit, since the shared working tree has other sessions' unfinished files) |
 
 Evaluation set: **17 / 17 (100%)** after one label fix. The first run scored 16/17. The only miss was the offer email ("let us know your decision by January 10"): the AI said it needs a reply. That's right, so the label was changed, not the prompt.
 
