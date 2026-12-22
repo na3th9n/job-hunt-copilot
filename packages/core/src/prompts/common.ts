@@ -19,6 +19,8 @@ export type PromptProfile = {
   excludedCompanies: string[];
   minComp: number | null;
   outreachStyle: string | null;
+  /** The user's TN-reminder setting (profiles.outreach_strategy.tnReminder); unset = decided from workAuthorization. */
+  tnReminder?: boolean;
 };
 
 export type PromptContext = {

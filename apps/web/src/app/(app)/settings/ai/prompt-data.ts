@@ -40,6 +40,9 @@ export async function loadPromptContext(): Promise<PromptContext> {
         excludedCompanies: p.excluded_companies ?? [],
         minComp: p.min_comp ?? null,
         outreachStyle: (p.outreach_strategy as { style?: string } | null)?.style ?? null,
+        ...(typeof (p.outreach_strategy as { tnReminder?: unknown } | null)?.tnReminder === "boolean"
+          ? { tnReminder: (p.outreach_strategy as { tnReminder: boolean }).tnReminder }
+          : {}),
       }
     : null;
   return {

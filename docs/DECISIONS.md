@@ -144,7 +144,7 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 ## D20. Outreach contacts come from public sources, found by the user's AI (was O2)
 
 - **Date:** 2026-12-15
-- **Chose:** The Outreach prompt has the user's AI search public pages (YC pages, team pages, web results linking public LinkedIn profiles) and save each name with its source link. The user confirms before drafting. Pasting a link is the fallback for people they already know.
+- **Chose:** The Outreach prompt has the user's AI search public pages (YC pages, team pages, web results linking public LinkedIn profiles) and save each name with its source link. The AI may draft right away, but each found contact is marked "Found by your AI" until the user confirms it, and the Outreach page asks for that confirmation before sending (M8). Pasting a link is the fallback for people they already know.
 - **Considered:** only people the user pastes in.
 
 ## D21. No hands-on QA by Nathan (process, replaces the QA part of D18)

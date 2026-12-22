@@ -7,6 +7,7 @@
  */
 import { HARD_RULES, connectionSection, joinSections, profileSection, type PromptContext, type PromptDef } from "./common";
 import { jobSearchPrompts } from "./jobSearch";
+import { outreachHowTo } from "./outreach";
 import { trackingPrompts } from "./tracking";
 
 /**
@@ -59,7 +60,13 @@ ${jobSearch ? asPart(jobSearch, ctx) : JOB_SEARCH_FALLBACK}`,
 1. Call \`get_queue\` to get work the user queued for you (pasted job links, outreach requests, companies to research).
 2. Do each item using the matching steps above (a job link: read the posting and save it as a lead; research: facts with sources only). Outreach items: save **drafts only**; never send anything.
 3. Finish every item with \`finish_queue_item\` (done, or failed with a one-line reason).
-4. If the queue is empty, you're done.`,
+4. If the queue is empty, you're done.
+
+### Outreach and research_company items
+
+For each one: \`get_outreach_context\` (leadId, or company for research_company), find contacts, save them with \`save_contacts\`, then save drafts with \`save_outreach_drafts\`.
+
+${outreachHowTo(ctx).replace(/^## /gm, "#### ")}`,
     `## At the end
 
 Call \`finish_run\` with the daily runId (see "How runs are recorded"). Then tell the user in a few lines: new applications or status changes, new top-priority leads, items that need a reply, and anything that failed. Don't repeat the full lists; the app's Today page and summary email have them.`,
