@@ -41,6 +41,9 @@ export type LeadRow = {
 const shortDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }) : "";
 
+/** Only web links are ever opened or linked (guards old rows too). */
+const webLink = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
+
 const scoreOf = (r: LeadRow) => (r.score == null ? null : Number(r.score));
 
 const columns: ColumnDef<LeadRow, unknown>[] = [
@@ -193,7 +196,7 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
     h: () => selected && changeStatus(selected, "pending"),
     a: () => selected && changeStatus(selected, "applied"),
     n: () => selected && changeStatus(selected, "not_applied"),
-    o: () => selected?.apply_url && window.open(selected.apply_url, "_blank", "noopener"),
+    o: () => webLink(selected?.apply_url ?? null) && window.open(webLink(selected!.apply_url)!, "_blank", "noopener"),
     Enter: () => setPanelOpen(true),
     Escape: () => setPanelOpen(false),
     "/": () => document.getElementById("lead-search")?.focus(),
@@ -310,8 +313,8 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
         <dd>{lead.posted_at ? shortDate(lead.posted_at) : (n.posted ?? "–")}</dd>
         <dt className="text-muted-foreground">Source</dt>
         <dd>
-          {lead.source_url ? (
-            <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+          {webLink(lead.source_url) ? (
+            <a href={webLink(lead.source_url)!} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
               {LEAD_SOURCE_LABEL[lead.source] ?? lead.source} ↗
             </a>
           ) : (
@@ -363,9 +366,9 @@ function LeadPanel({ lead, onStatus, onClose }: { lead: LeadRow; onStatus: (s: L
         </Button>
       </div>
 
-      {lead.apply_url && (
+      {webLink(lead.apply_url) && (
         <a
-          href={lead.apply_url}
+          href={webLink(lead.apply_url)!}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-3 block truncate text-sm text-highlight underline-offset-4 hover:underline"

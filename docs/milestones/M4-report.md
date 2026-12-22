@@ -70,8 +70,8 @@ Independent review of commit 5e87893: no hard-rule breaks, no cross-user leaks, 
 | One lead with a bad run/search id dropped the whole `save_leads` batch | 🟨 | Fixed: now rejected per lead (test added) |
 | Two calls saving the same new lead at once: second failed | 🟨 | Fixed: reported as duplicate (test added) |
 | Older copy of a lead could overwrite its link, remote type, date | 🟨 | Fixed: older copies only fill missing why/score/notes (test added) |
-| Sheet-imported links aren't checked for http(s) (M2 code; `o` shortcut uses `window.open`) | ⬜ | Left: only your own sheet can inject it; worth fixing in a later milestone |
-| Filtered-out log repeats identical rows across runs | ⬜ | Left: cosmetic |
+| Sheet-imported links aren't checked for http(s) (M2 code; `o` shortcut uses `window.open`) | ⬜ | Fixed afterwards: the importer keeps only web links (bare domains get https://, anything else is dropped), and Leads only opens web links |
+| Filtered-out log repeats identical rows across runs | ⬜ | Fixed afterwards: the same posting + reason is kept once (newest run), decided by the app, no AI |
 
 ## Known gaps
 

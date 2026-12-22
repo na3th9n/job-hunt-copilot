@@ -15,6 +15,18 @@ import {
 const fixture = (name: string) =>
   readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../fixtures", name), "utf8");
 
+describe("safeWebUrl", () => {
+  it("keeps web links, adds https to bare domains, drops everything else", async () => {
+    const { safeWebUrl } = await import("../../src/import/parse");
+    expect(safeWebUrl("https://example.com/job/1")).toBe("https://example.com/job/1");
+    expect(safeWebUrl("http://example.com")).toBe("http://example.com");
+    expect(safeWebUrl("www.linkedin.com/in/someone")).toBe("https://www.linkedin.com/in/someone");
+    for (const bad of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "file:///etc/passwd", "ftp://x.com", "not a link", "mailto:a@b.co", "", null]) {
+      expect(safeWebUrl(bad as string | null), String(bad)).toBeNull();
+    }
+  });
+});
+
 describe("parseSheetDate", () => {
   it.each([
     ["1/15/2026", "2026-01-15"],

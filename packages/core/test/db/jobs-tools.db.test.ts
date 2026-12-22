@@ -254,6 +254,17 @@ describe("log_filtered_out", () => {
     expect(seenByB.length).toBe(0);
   });
 
+  it("logging the same posting and reason again keeps one row (newest run)", async () => {
+    const r1 = await must<{ runId: string }>(a, "start_run", { kind: "job_search" });
+    const r2 = await must<{ runId: string }>(a, "start_run", { kind: "job_search" });
+    const item = { source: "web", company: "Repeat Co", role: "SWE III", reason: "Needs 5+ years" };
+    await must(a, "log_filtered_out", { runId: r1.runId, items: [item, { ...item, company: "repeat co" }] });
+    await must(a, "log_filtered_out", { runId: r2.runId, items: [item, { ...item, reason: "Needs 6+ years" }] });
+    const rows = await sql`select run_id, reason from public.filtered_out where user_id = ${a.id} and company ilike 'repeat co' order by reason`;
+    expect(rows.map((x) => x.reason)).toEqual(["Needs 5+ years", "Needs 6+ years"]);
+    expect(rows.every((x) => x.run_id === r2.runId)).toBe(true);
+  });
+
   it("rejects a reason over 200 characters, a bad url and another user's run", async () => {
     const long = await call(a, "log_filtered_out", { items: [{ source: "web", reason: "x".repeat(201) }] });
     expect(!long.ok && long.error).toMatch(/reason/);

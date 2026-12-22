@@ -99,6 +99,19 @@ export function dedupeKey(...parts: Array<string | null | undefined>): string {
   return parts.map(normalize).join("|");
 }
 
+/**
+ * Only real web links get through. "https://…" and "http://…" are kept; a bare
+ * domain ("www.example.com/jobs") gets "https://" in front; anything else
+ * ("javascript:…", "data:…", "file:…", free text) becomes null.
+ */
+export function safeWebUrl(raw: string | null | undefined): string | null {
+  const s = (raw ?? "").trim();
+  if (!s || /\s/.test(s) || s.length > 2000) return null;
+  if (/^https?:\/\/[^/\s]+/i.test(s)) return s;
+  if (!/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/|$)/i.test(s)) return null;
+  return `https://${s}`;
+}
+
 const clean = (s: string | undefined): string => (s ?? "").replace(/\u00a0/g, " ").trim();
 const orNull = (s: string): string | null => (s === "" ? null : s);
 
@@ -410,7 +423,9 @@ export function parseLeads(text: string): ParseResult<LeadRow> {
       continue;
     }
     seen.add(key);
-    const link = orNull(cell(cells, iLink));
+    const rawLink = orNull(cell(cells, iLink));
+    const link = safeWebUrl(rawLink);
+    if (rawLink && !link) notes.caveats = [notes.caveats, "Link in the Sheet wasn't a web address, so it was left out."].filter(Boolean).join(" ");
     result.rows.push({
       line,
       company_name: company,
@@ -563,7 +578,7 @@ export function parseOutreach(text: string): ParseResult<OutreachRow> {
     }
     // "LinkedIn URL / email" may hold either or both.
     const bits = handle.split(/[\s,;]+|\s\/\s/).filter(Boolean);
-    const linkedin = bits.find((b) => /linkedin\.com/i.test(b)) ?? null;
+    const linkedin = safeWebUrl(bits.find((b) => /linkedin\.com/i.test(b)));
     const email = bits.find((b) => /^[^@\s/]+@[^@\s/]+\.[a-z]{2,}$/i.test(b)) ?? null;
 
     const role = orNull(cell(cells, iRole));

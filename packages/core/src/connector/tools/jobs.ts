@@ -326,7 +326,14 @@ export const jobsTools = [
     async handler({ tx, userId }, { items, runId }) {
       const runIds = [...new Set([runId, ...items.map((i) => i.runId)].filter(Boolean) as string[])];
       for (const id of runIds) await checkRun(tx, id);
-      const rows = items.map((i) => ({
+      // Each posting + reason is kept once: the newest log replaces an older identical one (no AI involved).
+      const keyOf = (c: string | null | undefined, r: string | null | undefined, why: string) => dedupeKey(c, r, why);
+      const unique = new Map<string, (typeof items)[number]>();
+      for (const i of items) unique.set(keyOf(i.company, i.role, i.reason), i);
+      const existing = await tx`select id, company, role, reason from public.filtered_out`;
+      const stale = existing.filter((e) => unique.has(keyOf(e.company as string | null, e.role as string | null, e.reason as string))).map((e) => e.id as string);
+      if (stale.length) await tx`delete from public.filtered_out where id = any(${stale}::uuid[])`;
+      const rows = [...unique.values()].map((i) => ({
         user_id: userId,
         run_id: i.runId ?? runId ?? null,
         source: i.source,
