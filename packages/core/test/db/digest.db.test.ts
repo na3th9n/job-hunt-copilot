@@ -5,8 +5,8 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { makeBuildDigests, type DigestEmail } from "../../src/maintenance/digest";
-import { cleanup, makeUser, sql, type KeyUser } from "./connector-helpers";
+import { buildDigests, makeBuildDigests, setDigestSender, type DigestEmail } from "../../src/maintenance/digest";
+import { call, cleanup, makeUser, sql, type KeyUser } from "./connector-helpers";
 
 const ENV = { NEXT_PUBLIC_APP_URL: "https://app.example.test" };
 const DAY = 86400_000;
@@ -108,14 +108,15 @@ describe("a busy day", () => {
     expect(s.sent).toHaveLength(1);
     const email = s.sent[0]!;
     expect(email.to).toBe(busy.email);
-    expect(email.subject).toMatch(/3 updates/);
+    expect(email.subject).toMatch(/2 updates/);
     expect(email.text).toContain("4 new top-priority leads");
-    expect(email.text).toContain("No run arrived from your AI");
+    // The email only goes out after a run, so "no run" warnings stay in the app.
+    expect(email.text).not.toContain("No run arrived");
     expect(email.text).toContain("Follow up with Sam Example");
     expect(email.text).toContain("https://app.example.test/leads");
 
     const all = await notices(busy.id);
-    expect(all.every((n) => n.emailed_at !== null)).toBe(true);
+    expect(all.filter((n) => n.kind !== "no_run").every((n) => n.emailed_at !== null)).toBe(true);
   });
 
   it("running again the same day adds nothing and sends nothing (once a day, once per row)", async () => {
@@ -130,7 +131,7 @@ describe("a busy day", () => {
   it("the next day: the no-run warning repeats; the follow-up reminder and old leads don't", async () => {
     const s = fakeSender();
     const counts = await run(busy.id, s, new Date(Date.now() + DAY));
-    expect(counts).toMatchObject({ newLeadNotices: 0, noRunWarnings: 1, followUpNotices: 0, emailsSent: 1 });
+    expect(counts).toMatchObject({ newLeadNotices: 0, noRunWarnings: 1, followUpNotices: 0, emailsSent: 0 });
     expect(await notices(busy.id, "follow_up_due")).toHaveLength(1);
     expect(await notices(busy.id, "no_run")).toHaveLength(2);
   });
@@ -177,20 +178,22 @@ describe("preferences and sending", () => {
   it("no email set up = skipped and logged, never failed, emailed_at stays empty", async () => {
     const u = await makeUser({ prefix: "digest" });
     await addSearch(u.id);
+    await sql`insert into public.notifications (user_id, kind, title) values (${u.id}, 'status_change', 'Initech: interview')`;
     const logs: string[] = [];
     const counts = await makeBuildDigests({ sender: null, env: ENV })(sql, { now: new Date(), log: (m) => logs.push(m), userId: u.id });
     expect(counts.emailsSkipped).toBe(1);
     expect(logs.join(" ")).toMatch(/RESEND_API_KEY/);
-    const [n] = await notices(u.id, "no_run");
+    const [n] = await notices(u.id, "status_change");
     expect(n!.emailed_at).toBeNull();
   });
 
   it("a failed send leaves notifications unsent for next time", async () => {
     const u = await makeUser({ prefix: "digest" });
     await addSearch(u.id);
+    await sql`insert into public.notifications (user_id, kind, title) values (${u.id}, 'status_change', 'Initech: interview')`;
     const counts = await makeBuildDigests({ sender: async () => ({ ok: false, error: "boom" }), env: ENV })(sql, { now: new Date(), log: () => {}, userId: u.id });
     expect(counts.emailsFailed).toBe(1);
-    const [n] = await notices(u.id, "no_run");
+    const [n] = await notices(u.id, "status_change");
     expect(n!.emailed_at).toBeNull();
   });
 
@@ -203,5 +206,60 @@ describe("preferences and sending", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]!.emailed_at).toBeNull();
     expect(s.sent.every((e) => e.to === busy.email)).toBe(true);
+  });
+});
+
+describe("when the email goes out", () => {
+  afterAll(() => setDigestSender(undefined));
+
+  it("the morning cron step builds notifications but never emails", async () => {
+    const u = await makeUser({ prefix: "digest" });
+    await addSearch(u.id);
+    await sql`insert into public.notifications (user_id, kind, title) values (${u.id}, 'status_change', 'Initech: interview')`;
+    const s = fakeSender();
+    setDigestSender(s.send);
+    const counts = await buildDigests(sql, { now: new Date(), log: () => {}, userId: u.id });
+    expect(counts.noRunWarnings).toBe(1);
+    expect(s.sent).toHaveLength(0);
+  });
+
+  it("finishing a daily run through the connector emails the digest right away", async () => {
+    const u = await makeUser({ prefix: "digest" });
+    await sql`insert into public.notifications (user_id, kind, title) values (${u.id}, 'status_change', 'Initech: moved to interview')`;
+    const s = fakeSender();
+    setDigestSender(s.send);
+    const start = await call(u, "start_run", { kind: "daily" });
+    const runId = (start as { result: { runId: string } }).result.runId;
+    const fin = await call(u, "finish_run", { runId, summary: "All parts done." });
+    expect(fin.ok).toBe(true);
+    expect((fin as { result: Record<string, unknown> }).result).toMatchObject({ ok: true, digest: "The app emailed the user their daily summary." });
+    expect((fin as { result: Record<string, unknown> }).result).not.toHaveProperty("dailyRunFinished");
+    expect(s.sent).toHaveLength(1);
+    expect(s.sent[0]!.to).toBe(u.email);
+    expect(s.sent[0]!.text).toContain("Initech: moved to interview");
+  });
+
+  it("finishing any other run (job search, tracking) sends nothing", async () => {
+    const u = await makeUser({ prefix: "digest" });
+    await sql`insert into public.notifications (user_id, kind, title) values (${u.id}, 'status_change', 'Initech: moved to interview')`;
+    const s = fakeSender();
+    setDigestSender(s.send);
+    for (const kind of ["job_search", "tracking"]) {
+      const start = await call(u, "start_run", { kind });
+      const runId = (start as { result: { runId: string } }).result.runId;
+      const fin = await call(u, "finish_run", { runId, summary: "done" });
+      expect((fin as { result: Record<string, unknown> }).result).not.toHaveProperty("digest");
+    }
+    expect(s.sent).toHaveLength(0);
+  });
+
+  it("a daily run with nothing new sends no email", async () => {
+    const u = await makeUser({ prefix: "digest" });
+    const s = fakeSender();
+    setDigestSender(s.send);
+    const start = await call(u, "start_run", { kind: "daily" });
+    const fin = await call(u, "finish_run", { runId: (start as { result: { runId: string } }).result.runId, summary: "quiet" });
+    expect((fin as { result: Record<string, unknown> }).result).toMatchObject({ digest: "Nothing new to email the user today." });
+    expect(s.sent).toHaveLength(0);
   });
 });

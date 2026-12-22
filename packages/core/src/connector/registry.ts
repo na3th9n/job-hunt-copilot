@@ -1,5 +1,6 @@
 import type postgres from "postgres";
 import { z } from "zod";
+import { emailDigestAfterDailyRun } from "../maintenance/digest";
 import { runAsUser } from "./db";
 import { coreTools } from "./tools/core";
 import { jobsTools } from "./tools/jobs";
@@ -25,6 +26,24 @@ function describeZodError(e: z.ZodError) {
  * Checks the input and runs one tool as the given user (RLS applies). Never
  * throws: errors come back as { ok: false, error } with a reason the AI can act on.
  */
+/**
+ * The user's daily run just finished: build their notifications and email
+ * them the digest if there's anything new (M7: the email goes out right after
+ * the run, never on a day without one). It's the user's own summary to their
+ * own sign-in address; the AI can't choose what's sent or to whom.
+ */
+async function afterDailyRun(sql: postgres.Sql, userId: string, result: Record<string, unknown>) {
+  const { dailyRunFinished: _drop, ...rest } = result;
+  void _drop;
+  try {
+    const c = await emailDigestAfterDailyRun(sql, userId);
+    return { ...rest, digest: c.emailsSent ? "The app emailed the user their daily summary." : "Nothing new to email the user today." };
+  } catch (e) {
+    console.error("[connector] daily digest failed", e);
+    return rest;
+  }
+}
+
 export async function callTool(sql: postgres.Sql, userId: string, channel: Channel, name: string, rawInput: unknown): Promise<CallResult> {
   const tool = findTool(name);
   if (!tool) return { ok: false, error: `Unknown tool "${name}".` };
@@ -32,6 +51,9 @@ export async function callTool(sql: postgres.Sql, userId: string, channel: Chann
   if (!parsed.success) return { ok: false, error: `Invalid input for ${name}: ${describeZodError(parsed.error)}` };
   try {
     const result = await runAsUser(sql, userId, (tx) => tool.handler({ tx, userId, channel, now: new Date() }, parsed.data));
+    if (name === "finish_run" && (result as { dailyRunFinished?: boolean })?.dailyRunFinished) {
+      return { ok: true, result: await afterDailyRun(sql, userId, result as Record<string, unknown>) };
+    }
     return { ok: true, result };
   } catch (e) {
     if (e instanceof ToolError) return { ok: false, error: e.message };

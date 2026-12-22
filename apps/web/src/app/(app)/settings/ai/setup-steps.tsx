@@ -86,7 +86,7 @@ export function SetupSteps({ appUrl }: { appUrl: string }) {
             In Claude Desktop, open <strong>Scheduled</strong> in the sidebar and create a new task.
           </li>
           <li>Paste the Daily run prompt (or the Job search prompt) from below as its instructions.</li>
-          <li>Set it to run daily, early in the morning, then press Run now once and watch it on the Runs page.</li>
+          <li>Set it to run daily at the time you want your summary email (the app emails you right after the Daily run finishes, only when something changed), then press Run now once and watch it on the Runs page.</li>
           <li>When it asks to use the Job Hunt Copilot tools, allow them. Never allow anything that sends email or messages: the prompts don’t need it.</li>
         </ol>
         <p className="text-xs text-muted-foreground">

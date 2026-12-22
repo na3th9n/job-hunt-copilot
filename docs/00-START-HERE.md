@@ -7,7 +7,7 @@ Last updated: 2026-12-22
 
 ## 🟥 Needs you
 
-- 🟥 Milestone 7 (daily run, morning email, Today page, shadow mode) is built and tested locally. Approve the push, and for the email: make a free Resend account and add 4 settings on Vercel (list in [[M7-report]]).
+- 🟥 Milestone 7 (daily run, summary email, Today page, shadow mode) is built and tested locally. Approve the push, and for the email: make a free Resend account and add 4 settings on Vercel (list in [[M7-report]]).
 
 ## 🟨 Worth a glance
 
@@ -17,7 +17,7 @@ Last updated: 2026-12-22
 
 ## Recent changes
 
-- 2026-12-22: ✅ Milestone 7 built and tested (not pushed yet): one Daily run prompt to schedule in Claude Desktop; new Today page (notifications, run health, Run now, email on/off), and the app opens on it; a morning email only on days something matters; Runs shows how each run arrived; Shadow mode compares your old Sheet with the app. Details in [[M7-report]].
+- 2026-12-22: ✅ Milestone 7 built and tested (not pushed yet): one Daily run prompt to schedule in Claude Desktop; new Today page (notifications, run health, Run now, email on/off), and the app opens on it; a summary email right after your AI's daily run (only when something changed, never on a day without a run); Runs shows how each run arrived; Shadow mode compares your old Sheet with the app. Details in [[M7-report]].
 - 2026-12-22: ✅ Milestone 6 built and tested (not pushed yet): your AI's Application tracking prompt updates your applications from your job emails (ids + one-line summaries only); new Inbox page for emails waiting on your reply, plus company aliases; "Applied" with no word for 30+ days becomes "Rejected" automatically. Eval 17/17. Details in [[M6-report]]. Pushed 2026-12-22, CI green.
 - 2026-12-22: ✅ Milestone 5 built and tested (not pushed yet): paste a job link on Leads for your AI to fill in; the app checks SimplifyJobs and your job boards itself each morning; old leads expire and leads you applied to become Applied automatically. Details in [[M5-report]]. Pushed 2026-12-22, CI green.
 - 2026-12-21: ✅ Milestone 4 built, tested and deployed: your AI can save leads (scored by the app) through the connector, import link or a results file; Leads shows score, why and breakdown; new Filtered out page; Connect your AI has setup steps and copy-ready prompts. Details in [[M4-report]]. 🟨 Next: connect Claude Desktop with your key and run the Job search prompt.

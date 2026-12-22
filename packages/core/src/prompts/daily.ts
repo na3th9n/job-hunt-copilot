@@ -45,7 +45,9 @@ The user's searches: ${searchNames}.`,
     profileSection(ctx.profile),
     `## How runs are recorded
 
-Each part records its own run (\`start_run\` with its own kind) and finishes it with \`finish_run\` and a short summary, so the user sees every part on the app's Runs page. If a part below doesn't say to, call \`start_run\` with kind \`daily\` before it and \`finish_run\` after it. A run with an error still gets \`finish_run\` with status \`failed\` and the reason.`,
+1. **First**, call \`start_run\` with kind \`daily\` and keep that runId (the "daily runId").
+2. Each part below also records its own run (\`start_run\` with its own kind, then \`finish_run\`), so the user sees every part on the app's Runs page. A run with an error still gets \`finish_run\` with status \`failed\` and the reason.
+3. **Last**, after Part C, call \`finish_run\` with the daily runId and a short summary of the whole run. This tells the app the daily run is done; the app then emails the user their own summary if anything changed. Don't skip it, even if a part failed.`,
     `## Part A: Track applications
 
 ${tracking ? asPart(tracking, ctx) : TRACKING_FALLBACK}`,
@@ -60,7 +62,7 @@ ${jobSearch ? asPart(jobSearch, ctx) : JOB_SEARCH_FALLBACK}`,
 4. If the queue is empty, you're done.`,
     `## At the end
 
-Tell the user in a few lines: new applications or status changes, new top-priority leads, items that need a reply, and anything that failed. Don't repeat the full lists; the app's Today page and morning email have them.`,
+Call \`finish_run\` with the daily runId (see "How runs are recorded"). Then tell the user in a few lines: new applications or status changes, new top-priority leads, items that need a reply, and anything that failed. Don't repeat the full lists; the app's Today page and summary email have them.`,
   );
 }
 
@@ -82,7 +84,7 @@ export function dailySetupSteps(appUrl: string): { claudeDesktop: string; otherA
 2. In the Claude Desktop app, click **Scheduled** in the left sidebar.
 3. Click **New task**, then **Set up manually**.
 4. **Task name:** "Job Hunt daily run". **Prompt:** paste the Daily run prompt from this page (press Copy).
-5. **Frequency:** Daily, early morning (for example 6:00am), so results are in before the app's morning email (about 7am Toronto time).
+5. **Frequency:** Daily, at the time you want your summary email: the app emails you right after the run finishes (only when something changed).
 6. Make it run **on this computer** (the connector lives in this computer's Claude Desktop config, so a cloud run can't reach it). Claude Desktop must be open and the computer awake at that time.
 7. Click **Save**. Then press **Run now** once from the Scheduled page and watch the run appear on the app's Runs page (${appUrl}/runs).
 8. If a run stops to ask permission for a connector tool, allow the Job Hunt Copilot tools for that task. Keep any tool that could send email or messages off or on "Always ask": the prompt never needs to send.

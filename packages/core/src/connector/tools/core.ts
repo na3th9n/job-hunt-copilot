@@ -104,9 +104,10 @@ export const coreTools = [
       const errors = error ? tx.json([{ step: null, message: error }]) : tx.json([]);
       const res = await tx`
         update public.runs set status = ${status}, summary = ${summary}, finished_at = now(), last_activity_at = now(), errors = ${errors}
-        where id = ${runId} and status = 'running' returning counts`;
+        where id = ${runId} and status = 'running' returning counts, type`;
       if (!res.length) throw new ToolError("Run not found or already finished.");
-      return { ok: true, counts: res[0]!.counts };
+      // A finished daily run triggers the user's own digest email (callTool, after commit).
+      return { ok: true, counts: res[0]!.counts, ...(res[0]!.type === "daily" ? { dailyRunFinished: true } : {}) };
     },
   }),
   defineTool({

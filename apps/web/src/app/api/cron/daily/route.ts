@@ -1,7 +1,8 @@
 /**
  * The app's own daily job (Milestone 7, D5, D19): Vercel cron calls this once
- * a day (see vercel.json). Fetches sources, tidies leads, auto-rejects, builds
- * notifications and sends the morning digest emails. No AI calls (D16).
+ * a day (see vercel.json). Fetches sources, tidies leads, auto-rejects and
+ * builds notifications. It sends no email: the summary email goes out right
+ * after each user's AI finishes its daily run (finish_run). No AI calls (D16).
  * Vercel sends `Authorization: Bearer ${CRON_SECRET}`; anything else is refused.
  */
 import { timingSafeEqual } from "node:crypto";

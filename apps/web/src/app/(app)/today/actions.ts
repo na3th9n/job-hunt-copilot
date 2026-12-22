@@ -30,7 +30,7 @@ export async function markAllRead(): Promise<Result> {
   return {};
 }
 
-/** Turns the morning digest email on or off (profiles.notification_prefs.digestEmail). */
+/** Turns the daily summary email on or off (profiles.notification_prefs.digestEmail). */
 export async function setDigestEmail(on: unknown): Promise<Result> {
   const user = await getCurrentUser();
   const parsed = z.boolean().safeParse(on);
@@ -48,7 +48,7 @@ export async function setDigestEmail(on: unknown): Promise<Result> {
 
 /**
  * Runs the app's daily jobs now for the signed-in user only, without sending
- * email (the morning cron sends it). Runs as the server, so each step is
+ * email (the email goes out only after your AI's daily run). Runs as the server, so each step is
  * limited to this user by `userId`.
  */
 export async function runDailyNow(): Promise<Result & { summary?: string }> {

@@ -1,13 +1,17 @@
 /**
- * Notifications and the morning digest email (Milestone 7, spec §3.3, D5).
- * Runs as the server across all users (no AI), so every query filters by
- * user_id itself. Per user:
+ * Notifications and the digest email (Milestone 7, spec §3.3, D5).
+ * Runs as the server (no AI), so every query filters by user_id itself.
+ * The morning cron builds notifications for every user without emailing; the
+ * email goes out right after the user's AI finishes its daily run
+ * (emailDigestAfterDailyRun), so there's never an email on a day with no run.
+ * Per user:
  *   1. "new_leads": new priority-1 leads since the last one (count + top 3).
  *   2. "no_run": a warning when the user has a search switched on but no
  *      run arrived in the last ~26 hours (once a day).
  *   3. "follow_up_due": sent outreach that is due a follow-up (once per due date).
- *   4. One email with every notification not yet emailed or read, only if
- *      there is any (quiet day = no email), then marks them emailed.
+ *   4. (Only after a daily run) one email with every notification not yet
+ *      emailed or read, only if there is any (quiet day = no email), then
+ *      marks them emailed.
  */
 import { createHash } from "node:crypto";
 import type postgres from "postgres";
@@ -79,7 +83,7 @@ export function renderDigest(items: DigestItem[], opts: { to: string; date: stri
       .filter(Boolean)
       .join("\n");
   });
-  const text = `Good morning. Here's what changed in your job hunt.\n\n${textParts.join("\n\n")}\n\nOpen the app: ${opts.appUrl}/today\n\nYou get this email only on days something matters. Turn it off on the Today page.\n`;
+  const text = `Your daily run just finished. Here's what changed in your job hunt.\n\n${textParts.join("\n\n")}\n\nOpen the app: ${opts.appUrl}/today\n\nYou get this email right after your AI's daily run, only when something changed. Turn it off on the Today page.\n`;
   const htmlItems = items
     .map((i) => {
       const link = absolute(i.link, opts.appUrl);
@@ -89,10 +93,10 @@ export function renderDigest(items: DigestItem[], opts: { to: string; date: stri
     })
     .join("");
   const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#111;max-width:560px">
-<p>Good morning. Here's what changed in your job hunt.</p>
+<p>Your daily run just finished. Here's what changed in your job hunt.</p>
 <ul style="padding-left:18px">${htmlItems}</ul>
 <p><a href="${escapeHtml(opts.appUrl)}/today">Open the app</a></p>
-<p style="color:#888;font-size:12px">You get this email only on days something matters. Turn it off on the Today page.</p>
+<p style="color:#888;font-size:12px">You get this email right after your AI's daily run, only when something changed. Turn it off on the Today page.</p>
 </div>`;
   return { to: opts.to, subject, html, text, idempotencyKey: opts.key };
 }
@@ -204,10 +208,11 @@ export function makeBuildDigests(options: DigestOptions = {}): MaintenanceStep {
       }
 
       // 4. One email with everything not yet emailed or read; nothing = no email.
+      // "No run" warnings stay in the app: the email only goes out after a run.
       if (!sendEmail || prefs.digestEmail === false || !u.email) continue;
       const pending = await sql`
         select id, kind, title, body, link, created_at from public.notifications
-        where user_id = ${uid} and emailed_at is null and read_at is null
+        where user_id = ${uid} and emailed_at is null and read_at is null and kind <> 'no_run'
           and created_at > ${new Date(now.getTime() - EMAIL_LOOKBACK_DAYS * 86400_000)}
         order by created_at desc limit 50`;
       if (!pending.length) continue;
@@ -246,12 +251,23 @@ async function insertNotice(sql: postgres.Sql, n: Parameters<typeof notify>[1]) 
 
 const dateOnly = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10));
 
-const defaultStep: MaintenanceStep = (sql, opts) => makeBuildDigests()(sql, opts);
+/** Tests swap in a fake sender here; undefined = Resend from env. */
+let senderOverride: EmailSender | null | undefined;
+export function setDigestSender(sender: EmailSender | null | undefined) {
+  senderOverride = sender;
+}
+
+/** Right after the user's daily run finishes: notifications, then the email if anything is new. */
+export function emailDigestAfterDailyRun(sql: postgres.Sql, userId: string, now = new Date()) {
+  return makeBuildDigests({ sendEmail: true, sender: senderOverride })(sql, { now, log: (m) => console.log(`[digest] ${m}`), userId });
+}
+
+const defaultStep: MaintenanceStep = (sql, opts) => makeBuildDigests({ sendEmail: false })(sql, opts);
 
 /**
- * The daily step: notifications, then the email (Resend from env).
- * `buildDigests.withOptions({ sendEmail: false })` gives the same step without
- * email (the Today page's "Run now"), reachable through @jhc/core/maintenance.
+ * The morning cron step: builds notifications (new leads, no-run warning,
+ * follow-ups) for every user, without emailing. The email goes out after the
+ * user's next daily run. `buildDigests.withOptions(...)` gives other variants.
  */
 export const buildDigests: MaintenanceStep & { withOptions: typeof makeBuildDigests } = Object.assign(defaultStep, {
   withOptions: makeBuildDigests,

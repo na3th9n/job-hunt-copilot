@@ -148,10 +148,10 @@ export function DigestToggle({ initial }: { initial: boolean }) {
             });
           }}
         />
-        <span className="font-medium">Morning digest email</span>
+        <span className="font-medium">Daily summary email</span>
       </label>
       <p className="mt-1 text-muted-foreground">
-        One short email early each morning, only on days something matters. It goes to the address you sign in with.
+        One short email right after your AI&apos;s daily run finishes, only when something changed. No run that day, no email. It goes to the address you sign in with. To change the time, change when your AI&apos;s scheduled task runs.
       </p>
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </section>

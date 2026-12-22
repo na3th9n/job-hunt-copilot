@@ -40,6 +40,7 @@ Newest at the bottom. Source of the questions: spec §10.
 - **Date:** 2026-12-09
 - **Chose:** Email digest in the morning (~8am local), sent only on days something matters, plus an in-app list. Web push later.
 - **Considered:** Email + web push from the start; in-app only.
+- **Update 2026-12-22 (M7):** the email goes out right after the user's AI finishes its daily run, not at a fixed time, so the user picks the time through their AI's schedule. No run that day means no email.
 
 ## D6. Who the app is for (spec §10.6)
 
