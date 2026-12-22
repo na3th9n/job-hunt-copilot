@@ -3,11 +3,11 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## 🟥 Needs you
 
-Nothing needs you right now. M2 and M3 are signed off on the automated tests and Claude's own QA (D21).
+- Approve pushing Milestone 5 (committed locally, all tests pass). See [[M5-report]].
 
 ## 🟨 Worth a glance
 
@@ -17,6 +17,7 @@ Nothing needs you right now. M2 and M3 are signed off on the automated tests and
 
 ## Recent changes
 
+- 2026-12-22: ✅ Milestone 5 built and tested (not pushed yet): paste a job link on Leads for your AI to fill in; the app checks SimplifyJobs and your job boards itself each morning; old leads expire and leads you applied to become Applied automatically. Details in [[M5-report]]. 🟥 Approve the push when ready.
 - 2026-12-21: ✅ Milestone 4 built, tested and deployed: your AI can save leads (scored by the app) through the connector, import link or a results file; Leads shows score, why and breakdown; new Filtered out page; Connect your AI has setup steps and copy-ready prompts. Details in [[M4-report]]. 🟨 Next: connect Claude Desktop with your key and run the Job search prompt.
 - 2026-12-21: you no longer do hands-on QA (D21). M2 and M3 signed off on CI + Claude's QA. `CLAUDE.md` rules updated to match.
 - 2026-12-15: ✅ Milestone 3 built: Settings has Profile, Searches (with version history) and Connect your AI (import keys). What changed:

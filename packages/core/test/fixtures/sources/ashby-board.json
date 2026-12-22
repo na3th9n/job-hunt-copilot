@@ -1,0 +1,50 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "11111111-aaaa-4bbb-8ccc-000000000001",
+      "title": "Software Engineer, Early Career",
+      "department": "Engineering",
+      "team": "Product",
+      "employmentType": "FullTime",
+      "location": "New York, NY",
+      "secondaryLocations": [{ "location": "Remote (US)" }],
+      "publishedAt": "2026-12-19T15:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "Hybrid",
+      "address": { "postalAddress": { "addressCountry": "United States" } },
+      "jobUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000001",
+      "applyUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000001/application",
+      "descriptionHtml": "<p>Made-up description.</p>",
+      "descriptionPlain": "Made-up description."
+    },
+    {
+      "id": "11111111-aaaa-4bbb-8ccc-000000000002",
+      "title": "Internal Tools Engineer",
+      "department": "Engineering",
+      "team": "Infra",
+      "employmentType": "FullTime",
+      "location": "Europe",
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-10T15:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "jobUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000002",
+      "applyUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000002/application",
+      "descriptionPlain": "Made-up description."
+    },
+    {
+      "id": "11111111-aaaa-4bbb-8ccc-000000000003",
+      "title": "Hidden Role",
+      "location": "New York, NY",
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-19T15:00:00.000+00:00",
+      "isListed": false,
+      "isRemote": false,
+      "jobUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000003",
+      "applyUrl": "https://jobs.ashbyhq.com/examplelinear/11111111-aaaa-4bbb-8ccc-000000000003/application"
+    }
+  ]
+}

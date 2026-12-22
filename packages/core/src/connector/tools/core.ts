@@ -120,15 +120,18 @@ export const coreTools = [
     async handler({ tx }, { kinds, limit }) {
       const kindList = kinds ?? ["job_link", "outreach", "research_company"];
       // Open items, plus items handed out over a day ago and never finished (a run that died).
+      // A materialized CTE: a LIMIT sub-select inside "where id in (...)" can be re-run and hand out more than the limit.
       const items = await tx`
-        update public.queue_items set status = 'claimed', claimed_at = now()
-        where id in (
+        with picked as materialized (
           select id from public.queue_items
           where kind = any(${kindList}::public.queue_kind[])
             and (status = 'open' or (status = 'claimed' and claimed_at < now() - interval '1 day'))
           order by created_at limit ${limit}
           for update skip locked)
-        returning id, kind, payload, lead_id, created_at`;
+        update public.queue_items q set status = 'claimed', claimed_at = now()
+        from picked where q.id = picked.id
+        returning q.id, q.kind, q.payload, q.lead_id, q.created_at`;
+      items.sort((x, y) => (x.created_at as Date).getTime() - (y.created_at as Date).getTime());
       const leadIds = items.map((i) => i.lead_id).filter(Boolean) as string[];
       const leads = leadIds.length
         ? await tx`select id, company_name, role_title, location, apply_url, source_url, notes, why from public.leads where id = any(${leadIds}::uuid[])`

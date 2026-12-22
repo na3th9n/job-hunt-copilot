@@ -1,0 +1,45 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://boards.greenhouse.io/examplepay/jobs/9000001",
+      "data_compliance": [{ "type": "gdpr", "requires_consent": false }],
+      "education": "education_optional",
+      "internal_job_id": 100001,
+      "location": { "name": "San Francisco, CA" },
+      "metadata": null,
+      "id": 9000001,
+      "updated_at": "2026-12-18T10:00:00-05:00",
+      "requisition_id": "REQ-1",
+      "title": "Software Engineer, New Grad",
+      "company_name": "ExamplePay",
+      "first_published": "2026-12-17T09:00:00-05:00",
+      "language": "en",
+      "application_deadline": null
+    },
+    {
+      "absolute_url": "https://boards.greenhouse.io/examplepay/jobs/9000002",
+      "internal_job_id": 100002,
+      "location": { "name": "Toronto, ON" },
+      "metadata": null,
+      "id": 9000002,
+      "updated_at": "2026-12-01T10:00:00-05:00",
+      "title": "Senior Staff Engineer, Payments",
+      "company_name": "ExamplePay",
+      "first_published": "2026-11-20T09:00:00-05:00",
+      "language": "en"
+    },
+    {
+      "absolute_url": "https://boards.greenhouse.io/examplepay/jobs/9000003",
+      "internal_job_id": 100003,
+      "location": { "name": "Remote" },
+      "metadata": null,
+      "id": 9000003,
+      "updated_at": "2026-12-19T10:00:00-05:00",
+      "title": "Account Executive",
+      "company_name": "ExamplePay",
+      "first_published": null,
+      "language": "en"
+    }
+  ],
+  "meta": { "total": 3 }
+}

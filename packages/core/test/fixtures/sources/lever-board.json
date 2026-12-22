@@ -1,0 +1,25 @@
+[
+  {
+    "additionalPlain": "Made-up text.",
+    "categories": { "commitment": "Full-time", "location": "Denver, CO", "team": "Engineering", "allLocations": ["Denver, CO", "Palo Alto, CA"] },
+    "createdAt": 1797600000000,
+    "descriptionPlain": "Made-up description.",
+    "id": "22222222-bbbb-4ccc-8ddd-000000000001",
+    "lists": [],
+    "text": "Software Engineer, Entry Level",
+    "country": "US",
+    "workplaceType": "onsite",
+    "hostedUrl": "https://jobs.lever.co/examplelever/22222222-bbbb-4ccc-8ddd-000000000001",
+    "applyUrl": "https://jobs.lever.co/examplelever/22222222-bbbb-4ccc-8ddd-000000000001/apply"
+  },
+  {
+    "categories": { "commitment": "Internship", "location": "London, UK", "team": "Engineering", "allLocations": ["London, UK"] },
+    "createdAt": 1797000000000,
+    "id": "22222222-bbbb-4ccc-8ddd-000000000002",
+    "text": "Software Engineering Intern",
+    "country": "GB",
+    "workplaceType": "hybrid",
+    "hostedUrl": "https://jobs.lever.co/examplelever/22222222-bbbb-4ccc-8ddd-000000000002",
+    "applyUrl": "https://jobs.lever.co/examplelever/22222222-bbbb-4ccc-8ddd-000000000002/apply"
+  }
+]

@@ -125,7 +125,7 @@ ${
   appFetch
     ? `### SimplifyJobs new-grad list and company job boards (Greenhouse, Ashby, Lever)
 
-The app already fetches these for you. Call \`get_new_postings\` (with the search's \`searchId\`) to get postings found since the last run, each with an id, company, role, location, link and posted date. Judge each one. Then call \`mark_postings_judged\` with the ids and whether each was kept or skipped, so they aren't handed to you again. For a kept posting, open its link to confirm it's live and to read the details for the notes. If the connector doesn't list \`get_new_postings\`, skip this source and cover those companies with web search instead.
+The app already fetches these for you every day. Call \`get_new_postings\` with \`{ "searchId": "<searchId>", "limit": 50 }\` to get postings found since the last run, each with an id, company, role, location, link and posted date (the app has already dropped obvious misfits; you do the real judging). Call it again while \`remaining\` is above 0 and you are under the search's maximum. Judge each one. Then call \`mark_postings_judged\` with \`{ "ids": [every id you judged], "keptIds": [the ids you saved as leads], "runId": "<runId>" }\`, so they aren't handed to you again. For a kept posting, open its link to confirm it's live and to read the details for the notes. If the connector doesn't list \`get_new_postings\`, skip this source and cover those companies with web search instead.
 
 `
     : ""
@@ -206,7 +206,7 @@ Fill \`notes\` with 2–4 short sentences in total, each part at most 400 charac
 
 \`finish_run\`: \`{ "runId": "<runId>", "status": "succeeded", "summary": "Looked at 48 postings (Simplify 30, web 18); saved 6, skipped 42. Top: …" }\`
 
-${appFetch ? "For `get_new_postings` and `mark_postings_judged`, use the input format the connector lists for them." : ""}`,
+${appFetch ? '`get_new_postings`: `{ "searchId": "<searchId>", "limit": 50 }`. `mark_postings_judged`: `{ "ids": ["<posting id>", "…"], "keptIds": ["<posting id>"], "runId": "<runId>" }`.' : ""}`,
     `## At the end
 
 Tell the user in a few lines: how many new leads per search, the best two or three (company, role, why), and anything that failed. The full list is on the app's Leads page (${ctx.appUrl}/leads); skipped postings and their reasons are on ${ctx.appUrl}/leads/filtered.`,
