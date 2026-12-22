@@ -247,7 +247,7 @@ function ApplicationPanel({
       <div className="mt-5 border-t border-border pt-4">
         <div className="text-xs font-medium text-muted-foreground">Timeline</div>
         {timeline.length === 0 ? (
-          <p className="mt-2 text-xs text-muted-foreground">No dated events yet. Your AI's tracking run adds emails here.</p>
+          <p className="mt-2 text-xs text-muted-foreground">No dated events yet. Your AI&apos;s tracking run adds emails here.</p>
         ) : (
           <ol className="mt-2 space-y-1.5 border-l border-border pl-3 text-xs">
             {timeline.map((t) => (
