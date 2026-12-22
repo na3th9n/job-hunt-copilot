@@ -1,0 +1,128 @@
+{
+  "note": "Evaluation set v2 for the Application tracking prompt. Every email here is made up (fictional companies and people). Real labelled emails go in packages/core/eval-data/tracking/cases.json, which is git-ignored.",
+  "cases": [
+    {
+      "id": "rejection-titled-thank-you",
+      "subject": "Thank you for applying to Brightloop",
+      "from": "Brightloop Talent <no-reply@brightloop.example>",
+      "body": "Hi Sam, thank you for your interest in the Software Engineer, New Grad role. After careful review, we have decided to move forward with other candidates whose experience more closely matches our needs. We wish you the best in your search.",
+      "expect": "rejection"
+    },
+    {
+      "id": "confirmation-with-unfortunately",
+      "subject": "We received your application",
+      "from": "Quillstack Recruiting <jobs@quillstack.example>",
+      "body": "Thanks for applying to Backend Engineer at Quillstack! Unfortunately, due to the high volume of applications we receive, we can't reply to everyone personally. If your background is a fit, someone from our team will reach out within two weeks.",
+      "expect": "confirmation"
+    },
+    {
+      "id": "plain-confirmation",
+      "subject": "Application received: Software Engineer I",
+      "from": "Northwind Labs Careers <careers@northwind.example>",
+      "body": "Hello Sam, this confirms we've received your application for Software Engineer I (Req 20431). You can check your status any time in our candidate portal.",
+      "expect": "confirmation"
+    },
+    {
+      "id": "codesignal-oa",
+      "subject": "Next steps: Online assessment for Tidewater",
+      "from": "Tidewater University Recruiting <recruiting@tidewater.example>",
+      "body": "Congratulations! We'd like to invite you to complete a 70-minute CodeSignal General Coding Assessment for the Software Development Engineer role. Please complete it within 7 days using the link below.",
+      "expect": "oa"
+    },
+    {
+      "id": "hackerrank-oa-subject-hides-it",
+      "subject": "Your application to Pebblecart",
+      "from": "Pebblecart Hiring <hiring@pebblecart.example>",
+      "body": "Thanks for your interest in the Full Stack Engineer position. As a next step, please complete the HackerRank challenge linked below. It takes about 90 minutes and must be finished by Friday.",
+      "expect": "oa"
+    },
+    {
+      "id": "interview-invite-needs-reply",
+      "subject": "Interview availability: Frontend Engineer",
+      "from": "Dana Ortiz <dana.ortiz@lumenforge.example>",
+      "body": "Hi Sam, I'm a recruiter at Lumenforge. The team enjoyed your application and would like to set up a 45-minute technical interview. Could you send me three times that work for you next week?",
+      "expect": "interview",
+      "needsReply": true
+    },
+    {
+      "id": "interview-logistics",
+      "subject": "Your interview with Corvid Systems is confirmed",
+      "from": "Corvid Systems Scheduling <scheduling@corvid.example>",
+      "body": "Your virtual onsite for Platform Engineer is confirmed for Tuesday at 1:00 PM ET. You'll meet four engineers. The video link is in the calendar invite. No reply needed.",
+      "expect": "interview"
+    },
+    {
+      "id": "offer",
+      "subject": "Your offer from Saltmarsh",
+      "from": "Priya N., Recruiting Lead <priya@saltmarsh.example>",
+      "body": "Sam, we're thrilled to extend you an offer for the Software Engineer, New Grad role! Your offer letter is attached; please review it and let us know your decision by January 10.",
+      "expect": "offer",
+      "needsReply": true
+    },
+    {
+      "id": "recruiter-cold-reply",
+      "subject": "Re: Quick question about the Data Engineer role",
+      "from": "Marcus Bell <marcus@ferrowave.example>",
+      "body": "Hi Sam, thanks for reaching out on LinkedIn. Happy to chat about the Data Engineer opening. Could you send me your resume and let me know if you'd be open to relocating to Austin?",
+      "expect": "needs_reply",
+      "needsReply": true
+    },
+    {
+      "id": "referrer-asks-for-info",
+      "subject": "Referral at Glasswing",
+      "from": "Jordan Kim <jordan.kim@glasswing.example>",
+      "body": "Hey Sam! Glad to refer you for the new grad SWE role. Can you send me the job ID and a two-line blurb about yourself so I can submit it in our system?",
+      "expect": "needs_reply",
+      "needsReply": true
+    },
+    {
+      "id": "still-reviewing",
+      "subject": "An update on your application",
+      "from": "Hollowpine Talent <talent@hollowpine.example>",
+      "body": "Hi Sam, we wanted to let you know your application for Machine Learning Engineer is still under review. We expect to have an update for you in the next two weeks. Thanks for your patience.",
+      "expect": "other"
+    },
+    {
+      "id": "role-closed",
+      "subject": "Update on the Software Engineer position",
+      "from": "Ambertide Careers <careers@ambertide.example>",
+      "body": "Hi Sam, we wanted to let you know that the Software Engineer position you applied for has been filled. We'll keep your resume on file for future openings.",
+      "expect": "rejection"
+    },
+    {
+      "id": "linkedin-job-alert",
+      "subject": "30+ new jobs for Software Engineer in New York",
+      "from": "LinkedIn Job Alerts <jobalerts-noreply@linkedin.example>",
+      "body": "Software Engineer at Brightloop. Backend Engineer at Quillstack. Apply with your profile. Unsubscribe from job alerts.",
+      "expect": "ignore"
+    },
+    {
+      "id": "leetcode-newsletter",
+      "subject": "Your weekly coding challenge is here",
+      "from": "LeetCode <no-reply@leetcode.example>",
+      "body": "This week's contest is open! Solve 4 problems in 90 minutes and climb the leaderboard. Interview prep tip: practice dynamic programming.",
+      "expect": "ignore"
+    },
+    {
+      "id": "credit-card-application",
+      "subject": "Your application has been received",
+      "from": "Harbor Bank Cards <cards@harborbank.example>",
+      "body": "Thank you for applying for the Harbor Rewards Visa card. We're reviewing your application and will let you know our decision within 7–10 business days.",
+      "expect": "ignore"
+    },
+    {
+      "id": "apartment-rejection",
+      "subject": "Unfortunately, your rental application",
+      "from": "Maple Court Leasing <leasing@maplecourt.example>",
+      "body": "Unfortunately we are not able to move forward with your rental application for Unit 4B at this time, as another applicant was approved first.",
+      "expect": "ignore"
+    },
+    {
+      "id": "career-fair-promo",
+      "subject": "Interview tips webinar + virtual career fair Thursday",
+      "from": "Handshake <events@handshake.example>",
+      "body": "Join 200+ employers at Thursday's virtual career fair. Plus: a free webinar on acing your next technical interview. RSVP now.",
+      "expect": "ignore"
+    }
+  ]
+}

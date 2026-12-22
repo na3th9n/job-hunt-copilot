@@ -9,14 +9,16 @@
     "./connector": "./src/connector/index.ts",
     "./prompts": "./src/prompts/index.ts",
     "./maintenance": "./src/maintenance/index.ts",
-    "./notify": "./src/notify.ts"
+    "./notify": "./src/notify.ts",
+    "./tracking": "./src/tracking/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run test/unit",
     "test:db": "vitest run test/db",
-    "eval:jobs": "tsx eval/job-search/run.ts"
+    "eval:jobs": "tsx eval/job-search/run.ts",
+    "eval:tracking": "tsx eval/tracking/run.ts"
   },
   "dependencies": {
     "@jhc/shared": "workspace:*",

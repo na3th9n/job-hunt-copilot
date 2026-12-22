@@ -21,6 +21,17 @@ export type ApplicationRow = {
   lead_id: string | null;
 };
 export type EventRow = { id: string; application_id: string; type: string; occurred_at: string; summary: string | null };
+/** How each application_events type reads in the timeline (email events come from the tracking run, M6). */
+const EVENT_LABELS: Record<string, string> = {
+  confirmation: "Application received",
+  rejection: "Rejection email",
+  oa: "Online assessment",
+  interview: "Interview",
+  offer: "Offer",
+  auto_rejected: "Assumed rejected",
+  manual: "Email",
+};
+
 export type StatusRow = { key: string; label: string; sort_order: number; is_terminal: boolean };
 
 /** "2026-01-15" → "Jan 15, 2026" without time-zone shifts. */
@@ -210,7 +221,12 @@ function ApplicationPanel({
 
   const timeline = [
     ...(app.date_applied ? [{ id: "applied", at: app.date_applied, text: "Applied" }] : []),
-    ...events.map((e) => ({ id: e.id, at: e.occurred_at, text: e.summary ? `${e.type}: ${e.summary}` : e.type })),
+    ...events.map((e) => {
+      const kind = EVENT_LABELS[e.type] ?? e.type;
+      // The auto-reject note already says what happened; don't repeat the label.
+      const text = e.type === "auto_rejected" ? (e.summary ?? kind) : e.summary ? `${kind}: ${e.summary}` : kind;
+      return { id: e.id, at: e.occurred_at, text };
+    }),
   ].sort((a, b) => a.at.localeCompare(b.at));
 
   return (
@@ -231,7 +247,7 @@ function ApplicationPanel({
       <div className="mt-5 border-t border-border pt-4">
         <div className="text-xs font-medium text-muted-foreground">Timeline</div>
         {timeline.length === 0 ? (
-          <p className="mt-2 text-xs text-muted-foreground">No dated events yet. Email tracking (Milestone 6) will add them.</p>
+          <p className="mt-2 text-xs text-muted-foreground">No dated events yet. Your AI's tracking run adds emails here.</p>
         ) : (
           <ol className="mt-2 space-y-1.5 border-l border-border pl-3 text-xs">
             {timeline.map((t) => (
