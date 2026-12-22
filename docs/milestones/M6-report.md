@@ -1,7 +1,7 @@
 # Milestone 6: Application tracking (report)
 
 **Dates:** 2026-12-21 → 2026-12-22
-**Status:** Built and tested locally. Not pushed or deployed (waiting for Nathan's OK to push).
+**Status:** Done. Pushed 2026-12-22, CI green.
 
 ## Review card (Nathan: read only this part)
 
@@ -9,7 +9,7 @@
 - **New Inbox page:** emails from real people waiting on your reply, each with an "Open in Gmail" link and Mark done (with undo). Company aliases (e.g. Twitch → Amazon) live there too.
 - **30-day rule, automatic:** "Applied" with no word for more than 30 days becomes "Rejected", with a note. It's skipped when someone at that company has replied to your outreach.
 - 🟨 **Try it:** connect Gmail in Claude, run the Application tracking prompt once, then check Applications and Inbox.
-- 🟥 **Decide:** nothing. Approve the push when you're ready.
+- 🟥 **Decide:** nothing.
 - **Tests:** all passing (unit, database and browser tests). Eval set: 17 of 17 made-up emails sorted correctly.
 - **Files worth a look:** `packages/core/src/connector/tools/tracking.ts` (what each email does), `packages/core/src/tracking/match.ts` (matching), `packages/core/src/maintenance/auto-reject.ts` (30-day rule), `packages/core/src/prompts/tracking.ts` (the prompt), `apps/web/src/app/(app)/inbox/inbox-view.tsx`. Anything under `test/`, `eval/` or `e2e/` is tests.
 
