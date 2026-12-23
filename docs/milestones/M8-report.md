@@ -1,7 +1,7 @@
 # Milestone 8: Outreach workspace + queue (report)
 
 **Dates:** 2026-12-21 → 2026-12-22
-**Status:** Built and tested. Not pushed yet. Signed off by Claude (D21) once CI is green.
+**Status:** Done. Pushed 2026-12-22 (e4c5ae6), CI green. Signed off by Claude (D21). Not deployed yet.
 
 ## Review card (Nathan: read only this part)
 
