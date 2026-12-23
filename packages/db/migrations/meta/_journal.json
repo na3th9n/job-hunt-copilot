@@ -50,6 +50,13 @@
       "when": 1797987815259,
       "tag": "0006_m9_company_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798001794537,
+      "tag": "0007_m10_game",
+      "breakpoints": true
     }
   ]
 }

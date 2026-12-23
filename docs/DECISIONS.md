@@ -168,6 +168,15 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Why:** with no hands-on QA (D21), a second pair of eyes that didn't write the code catches what the builder missed.
 - **Cost:** one extra helper agent per milestone, read-only, report capped at 40 lines.
 
+## D24. The app gets a game mode: Office Tower (product direction)
+
+- **Date:** 2026-12-22
+- **Chose:** add a pixel-art, turn-based "Office Tower" game as a new skin over the same data and actions. Apply, Outreach and Follow-up are cards; you do the real action in the app's normal table and the game turns it into damage. Classic view stays. Currency is cosmetic only. First build is 5 floors and 3 cards (Milestone 10); reply jackpot, streaks, achievements and upgrade items come later.
+- **Considered:** a Phaser game engine (rejected: a card game needs layout and animation, and it makes reusing the real tables harder); rewarding volume (rejected: quality multipliers, a repeat penalty and an Outreach cap instead).
+- **Why:** the tooling made applying easier, but it is still boring. Nathan wants colour, sound and a reason to come back.
+- **Hard rules unchanged:** the game never sends or applies anything and makes no AI call. "Phone a Friend" is dropped (it would break "cosmetic only").
+- **Design source:** `docs/mockups/office-tower-mock.html`.
+
 ---
 
 ## Still open

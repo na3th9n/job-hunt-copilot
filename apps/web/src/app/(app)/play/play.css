@@ -1,0 +1,81 @@
+/* Office Tower (M10). Everything is scoped under .ot. The stage is drawn at 480x270 and scaled up. */
+.ot{--ink:#1B1B3A;--cream:#FFF4D6;--teal:#4FD1C5;--gold:#FFC93C;--red:#E5484D;--blue:#2F80ED;--org:#FF8A3D;--grn:#3DBE6B;--pur:#8E5CF7;--gry:#8A8FA3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ot-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ot-bar h1{font-size:20px;font-weight:700;margin:0 8px 0 0}
+.ot-btn{font:inherit;font-size:13px;background:#26264f;color:var(--cream);border:3px solid var(--cream);padding:3px 12px;cursor:pointer;border-radius:0;text-decoration:none;display:inline-block}
+.ot-btn.on{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.ot-btn:focus-visible,.ot-go:focus-visible,.ot-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ot-spacer{margin-left:auto}
+.ot-vp{position:relative;width:100%;max-width:1060px;overflow:hidden;border:4px solid var(--cream);background:#000}
+.ot-stage{position:absolute;left:0;top:0;width:480px;height:270px;transform-origin:0 0;font-size:9px;color:var(--ink);overflow:hidden;background:#000}
+.ot-shaker{position:absolute;inset:0}
+.ot-stage svg{shape-rendering:crispEdges;display:block}
+.ot-scr{position:absolute;inset:0}
+.ot-px{position:absolute}
+.ot-bev{border:2px solid var(--ink);box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.28)}
+.ot-hud{left:0;top:0;width:480px;height:20px;background:var(--ink);color:var(--cream);display:flex;align-items:center;gap:8px;padding:0 6px;font-size:9px;z-index:8}
+.ot-hud b{font-weight:700;color:var(--gold)}
+.ot-pip{display:inline-block;width:8px;height:8px;background:var(--gold);border:1px solid #fff4d6;margin-right:2px}
+.ot-pip.off{background:#3a3a66;border-color:#3a3a66}
+.ot-bar9{height:9px;background:var(--ink);border:2px solid var(--ink);position:relative}
+.ot-bar9 i{display:block;height:100%;transition:width .35s steps(7);position:relative;z-index:1}
+.ot-bar9 u{position:absolute;left:0;top:0;height:100%;background:#fff;opacity:.85;transition:width .7s steps(10) .25s;text-decoration:none}
+.ot-lab{background:var(--cream);border:2px solid var(--ink);padding:1px 4px;font-size:8px;white-space:nowrap}
+.ot-chip{display:inline-block;font-size:7px;padding:0 3px;border:1px solid var(--ink);margin-right:2px;color:#fff;line-height:11px}
+.ot-card{position:absolute;top:206px;width:84px;height:60px;background:var(--cream);cursor:pointer;font:inherit;color:var(--ink);padding:0;text-align:left;border-radius:0;transition:transform .08s steps(2)}
+.ot-card:hover{transform:translateY(-5px)}
+.ot-card.dim{filter:grayscale(.8) brightness(.8)}
+.ot-card .band{height:14px;color:#fff;padding:1px 4px;font-size:9px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink)}
+.ot-card .body{padding:3px 4px;font-size:8px;line-height:1.2}
+.ot-cost{width:10px;height:10px;background:var(--gold);border:2px solid var(--ink);display:inline-block}
+.ot-endb{position:absolute;top:206px;left:288px;width:66px;height:60px;background:var(--gold);cursor:pointer;font:inherit;color:var(--ink);font-size:9px;border-radius:0;line-height:1.2}
+.ot-endb:hover{transform:translateY(-3px)}
+.ot-num{position:absolute;font-size:20px;font-weight:700;z-index:9;pointer-events:none;animation:ot-rise .9s steps(9) forwards;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+@keyframes ot-rise{from{transform:translateY(0) scale(1.4);opacity:1}to{transform:translateY(-42px) scale(1);opacity:0}}
+.ot-conf{position:absolute;width:4px;height:4px;z-index:9;pointer-events:none;animation:ot-fly .7s steps(7) forwards}
+@keyframes ot-fly{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes ot-bob{50%{transform:translateY(-2px)}}
+.ot-bobbing{animation:ot-bob 1s steps(2) infinite}
+@keyframes ot-shk{0%,100%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+.ot-shake{animation:ot-shk .25s steps(4)}
+@keyframes ot-lunge{0%{transform:translateX(0)}40%{transform:translateX(-120px)}100%{transform:translateX(0)}}
+.ot-lunge{animation:ot-lunge .5s steps(8)}
+@keyframes ot-die{0%{opacity:1;transform:scale(1)}50%{opacity:1;filter:brightness(3)}100%{opacity:0;transform:scale(.6) translateY(20px)}}
+.ot-dying{animation:ot-die .9s steps(9) forwards}
+.ot-flash{filter:brightness(4) saturate(0)}
+@keyframes ot-pulse{50%{transform:scale(1.25)}}
+.ot-pulse{animation:ot-pulse .25s steps(2)}
+@keyframes ot-blink{50%{opacity:.35}}
+.ot-blink{animation:ot-blink .9s steps(2) infinite}
+@keyframes ot-drift{from{transform:translateX(0)}to{transform:translateX(560px)}}
+.ot-cloud{animation:ot-drift 60s linear infinite}
+.ot-stamp{left:0;top:0;width:480px;height:270px;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(18,18,42,.72);flex-direction:column;gap:10px;text-align:center;color:var(--cream)}
+.ot-stamp span.s{font-size:30px;font-weight:700;color:var(--red);border:4px solid var(--red);padding:2px 12px;transform:rotate(-8deg);background:var(--cream);letter-spacing:1px}
+.ot-stamp.win span.s{color:#2B9150;border-color:#2B9150}
+.ot-go{font:inherit;font-size:8px;background:#fff;border:2px solid var(--ink);color:var(--ink);padding:1px 5px;cursor:pointer;border-radius:0}
+.ot-go.big{font-size:12px;padding:4px 12px;background:var(--gold)}
+.ot-go:hover:not(:disabled){background:var(--gold)}
+.ot-go:disabled{opacity:.45;cursor:default;background:#ddd}
+.ot-toast{left:140px;top:150px;width:200px;z-index:13;background:var(--cream);padding:4px;text-align:center}
+.ot-sw{display:flex;align-items:center;justify-content:space-between;width:150px;margin-bottom:4px;background:var(--cream);padding:3px 5px;cursor:pointer;font:inherit;font-size:9px;color:var(--ink);border-radius:0}
+.ot-sw.on{background:var(--gold)}
+.ot-note{margin-top:8px;font-size:13px;opacity:.8;max-width:1060px}
+/* Card popup: real-size HTML over the stage, so tables are readable and scroll */
+.ot-pop{position:absolute;left:2.5%;right:2.5%;top:4%;bottom:4%;background:var(--cream);color:var(--ink);border:4px solid var(--ink);z-index:20;display:flex;flex-direction:column;font-family:system-ui,-apple-system,sans-serif}
+.ot-pop .t{background:var(--ink);color:var(--cream);display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-family:ui-monospace,monospace;font-size:13px}
+.ot-pop .t button{background:none;border:none;color:var(--cream);font:inherit;cursor:pointer}
+.ot-pop .sc{flex:1;overflow:auto}
+.ot-pop table{border-collapse:collapse;font-size:13px;min-width:100%}
+.ot-pop th{position:sticky;top:0;background:#e8dcae;text-align:left;padding:5px 8px;border-bottom:2px solid var(--ink);font-weight:600;white-space:nowrap;z-index:1}
+.ot-pop td{padding:6px 8px;border-bottom:1px solid #d9cfae;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.ot-pop tr.r{cursor:pointer}.ot-pop tr.r:hover td{background:#fff9e3}
+.ot-pop tr.det td{white-space:normal;background:#fffdf3;color:#444;max-width:none;padding:8px 14px}
+.ot-pop .foot{font-size:12px;color:#555;padding:5px 10px;border-top:1px solid #d9cfae}
+.ot-pop .ot-go{font-size:12px;padding:3px 9px}
+.ot-fit{display:inline-block;padding:0 6px;color:#fff;font-weight:600}
+.ot-warmchip{background:var(--org);color:var(--ink);font-size:11px;padding:0 4px;margin-left:4px}
+.ot-msg{color:#A32D2D;font-size:12px;padding:3px 10px}
+/* Calm mode (and the OS "reduce motion" setting): no shake, flash, bob, confetti or pop */
+.ot.calm .ot-shake,.ot.calm .ot-flash,.ot.calm .ot-lunge,.ot.calm .ot-bobbing,.ot.calm .ot-conf,.ot.calm .ot-pulse,.ot.calm .ot-blink,.ot.calm .ot-cloud{animation:none!important;filter:none!important}
+.ot.calm .ot-num{animation:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.ot-shake,.ot-flash,.ot-lunge,.ot-bobbing,.ot-conf,.ot-pulse,.ot-blink,.ot-cloud{animation:none!important;filter:none!important}}

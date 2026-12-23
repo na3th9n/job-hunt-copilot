@@ -10,7 +10,8 @@
     "./prompts": "./src/prompts/index.ts",
     "./maintenance": "./src/maintenance/index.ts",
     "./notify": "./src/notify.ts",
-    "./tracking": "./src/tracking/index.ts"
+    "./tracking": "./src/tracking/index.ts",
+    "./game": "./src/game/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

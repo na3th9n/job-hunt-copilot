@@ -2,11 +2,11 @@
 
 How the data is organised: which tables exist, what each one holds, and how they connect.
 
-Last updated: 2026-12-21 (Milestone 4: new tables for the connector). Source of truth: `packages/db/src/schema.ts`.
+Last updated: 2026-12-23 (Milestone 10: three game tables). Source of truth: `packages/db/src/schema.ts`.
 
 ## The diagrams
 
-The tables fall into three areas, so there's one small diagram per area. Each box is a table with a few of its main columns, and lines show how rows point at each other.
+The tables fall into a few areas, so there's one small diagram per area. Each box is a table with a few of its main columns, and lines show how rows point at each other.
 
 How to read them:
 
@@ -215,6 +215,49 @@ erDiagram
 
 New tables: `queue_items` (links you paste, outreach to draft), `postings` (what the app's own fetch of SimplifyJobs and company job boards found), `notifications`, `inbox_items` (emails that need you, stored as a message id and a short summary only), `company_aliases`. Also new: columns on `leads`, `runs`, `contacts` and `outreach`, and a rule that stops the same email being recorded twice.
 
+### 5. Office Tower game (added in Milestone 10)
+
+Cosmetic only: coins and items never unlock anything in the real app. `game_rewards` has one row per real action that paid out, and its unique key stops the same action paying twice.
+
+```mermaid
+erDiagram
+    USERS ||--|| game_profile : has
+    USERS ||--o{ game_runs : plays
+    game_runs ||--o{ game_rewards : "paid out by"
+    game_profile {
+        uuid user_id PK
+        int coins
+        int xp
+        int level
+        text suit
+        jsonb owned
+        jsonb desk
+        bool calm_mode
+        bool sound_on
+    }
+    game_runs {
+        uuid id PK
+        text state "active, won, clocked_out, quit"
+        smallint floor
+        int enemy_hp
+        int morale
+        smallint energy
+        numeric combo
+        jsonb warm "companies reached out to"
+        int coins_earned
+        int version
+    }
+    game_rewards {
+        uuid id PK
+        uuid run_id FK
+        text action_key "unique per user, like apply:lead-id"
+        text kind "apply, outreach, followup"
+        int damage
+        int coins
+        int xp
+    }
+```
+
 ### Your account and settings
 
 These hang directly off your sign-in account and don't link to other tables:
@@ -230,7 +273,7 @@ These hang directly off your sign-in account and don't link to other tables:
 
 | Kind | Tables | Rule |
 |---|---|---|
-| 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
+| 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs, game_profile, game_runs, game_rewards | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
 | 🌐 **Shared, read-only** | companies, application_statuses | Every allowed user can read them; only the server writes them. A company is looked up once and shared, so each user doesn't re-research the same company. Exception (M9): a company a user added by watching it (`added_by_user`) is readable only by users who watch it, and is removed when nobody watches it any more. |
 | 🗝️ **Yours, partly hidden** | import_keys | You can see your keys' names, first characters and dates, never the scrambled copy. Keys are created and revoked only through two database functions, never edited directly. |
 | 🚪 **Access list** | allow_list | You can see your own entry (to know if you're admin). Only the owner adds people. |

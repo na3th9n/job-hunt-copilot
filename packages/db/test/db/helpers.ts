@@ -101,6 +101,10 @@ export async function seedRowsFor(user: TestUser) {
   await sql`insert into public.inbox_items (user_id, gmail_message_id, received_at, summary, application_id)
             values (${u}, ${"m-" + u}, now(), 'Recruiter asks for times', ${app!.id})`;
   await sql`insert into public.company_aliases (user_id, alias, company_name) values (${u}, 'twitch', 'Amazon')`;
+  const [gameRun] = await sql`insert into public.game_runs (user_id, enemy_hp) values (${u}, 30) returning id`;
+  await sql`insert into public.game_profile (user_id) values (${u})`;
+  await sql`insert into public.game_rewards (user_id, run_id, action_key, kind, damage, coins, xp)
+            values (${u}, ${gameRun!.id}, ${"apply:" + u}, 'apply', 6, 3, 5)`;
   await sql`insert into public.import_keys (user_id, name, prefix, key_hash)
             values (${u}, 'Seed key', 'jhc_seed', ${"seedhash-" + u})`;
   return {
@@ -110,5 +114,6 @@ export async function seedRowsFor(user: TestUser) {
     applicationId: app!.id as string,
     contactId: contact!.id as string,
     configId: config!.id as string,
+    gameRunId: gameRun!.id as string,
   };
 }

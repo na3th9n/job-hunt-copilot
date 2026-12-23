@@ -569,6 +569,76 @@ export const companyAliases = pgTable(
   (t) => [unique("company_aliases_user_alias").on(t.userId, t.alias)],
 );
 
+// ---------- Office Tower game (M10, D24) ----------
+
+/** One row per user: cosmetic coins, XP and what they own. Never affects the app's real data. */
+export const gameProfile = pgTable("game_profile", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => authUsers.id, { onDelete: "cascade" }),
+  coins: integer("coins").notNull().default(0),
+  xp: integer("xp").notNull().default(0),
+  level: integer("level").notNull().default(1),
+  suit: text("suit").notNull().default("hoodie"),
+  /** Keys of suits and desk items bought (the starter ones are added on first visit). */
+  owned: jsonb("owned").notNull().default(sql`'[]'::jsonb`),
+  /** Desk items currently shown on the desk. */
+  desk: jsonb("desk").notNull().default(sql`'[]'::jsonb`),
+  calmMode: boolean("calm_mode").notNull().default(false),
+  soundOn: boolean("sound_on").notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** One play session. At most one active run per user; `version` guards against double clicks. */
+export const gameRuns = pgTable(
+  "game_runs",
+  {
+    id: id(),
+    userId: userId(),
+    state: text("state").notNull().default("active"), // active | won | clocked_out | quit
+    floor: smallint("floor").notNull().default(0),
+    enemyHp: integer("enemy_hp").notNull(),
+    morale: integer("morale").notNull().default(100),
+    energy: smallint("energy").notNull().default(3),
+    combo: numeric("combo", { precision: 4, scale: 2 }).notNull().default("1"),
+    lastCard: text("last_card"),
+    /** Normalized company keys reached out to in this run (Referral bonus). */
+    warm: jsonb("warm").notNull().default(sql`'[]'::jsonb`),
+    coinsEarned: integer("coins_earned").notNull().default(0),
+    xpEarned: integer("xp_earned").notNull().default(0),
+    version: integer("version").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: updatedAt(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+  },
+  (t) => [unique("game_runs_id_user_id_key").on(t.id, t.userId), index().on(t.userId, t.state)],
+);
+
+/**
+ * One row per real action that paid out (`action_key` like "apply:<lead id>").
+ * The unique key means replaying or refreshing can never pay the same action twice.
+ */
+export const gameRewards = pgTable(
+  "game_rewards",
+  {
+    id: id(),
+    userId: userId(),
+    runId: uuid("run_id").notNull(),
+    actionKey: text("action_key").notNull(),
+    kind: text("kind").notNull(), // apply | outreach | followup
+    damage: integer("damage").notNull(),
+    coins: integer("coins").notNull(),
+    xp: integer("xp").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("game_rewards_user_action_key").on(t.userId, t.actionKey),
+    foreignKey({ columns: [t.runId, t.userId], foreignColumns: [gameRuns.id, gameRuns.userId] }).onDelete("cascade"),
+    index().on(t.userId, t.kind, t.createdAt),
+  ],
+);
+
 export const USER_OWNED_TABLES = [
   "tracks",
   "profiles",
@@ -588,6 +658,9 @@ export const USER_OWNED_TABLES = [
   "notifications",
   "inbox_items",
   "company_aliases",
+  "game_profile",
+  "game_runs",
+  "game_rewards",
 ] as const;
 
 /**

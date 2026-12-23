@@ -23,6 +23,9 @@ export const EXPORT_TABLES: ReadonlyArray<{ table: string; order: string }> = [
   { table: "queue_items", order: "id" },
   { table: "notifications", order: "id" },
   { table: "source_cursors", order: "source" },
+  { table: "game_profile", order: "user_id" },
+  { table: "game_runs", order: "id" },
+  { table: "game_rewards", order: "id" },
 ];
 
 /** Import keys: never the hash. */

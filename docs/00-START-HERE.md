@@ -3,10 +3,11 @@
 What needs you right now. Nothing else. Updated at the end of every session.
 Labels: 🟥 needs you · 🟨 worth a glance · ⬜ reference
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## 🟥 Needs you
 
+- 🟥 **Milestone 10 (Office Tower game) is built and committed locally, not pushed.** Say "push" to push and deploy it. Read only the review card in [[M10-report]]; try it under **Play** in the sidebar.
 - 🟥 Next: invite **one** friend from the new Admin page (click "Admin" under your name), watch them set up with their own AI, and check neither of you sees the other's data. That's the roadmap's friend trial.
 - 🟨 Next: set up the Daily run as a scheduled task in Claude Desktop (Settings → Connect your AI); your first summary email comes after its first run.
 
@@ -17,6 +18,8 @@ Last updated: 2026-12-22
 - Optional tidy-up: switch off email/password sign-up in Supabase → Authentication → Providers → Email (only Google is used).
 
 ## Recent changes
+
+- 2026-12-23: ✅ Milestone 10 built and tested (not pushed yet): new **Play** page, a pixel-art office-tower game over your real leads, outreach and follow-ups, with a Classic view button on every game screen. Details in [[M10-report]].
 
 - 2026-12-22: ✅ Milestones 8 and 9 deployed together (CI green, live). M9: Admin page (allow-list, users), Welcome setup for new friends (incl. ChatGPT/Gemini steps), Company pages + watch-list + "Network at this company", Settings → Your data (export / delete), security review (one gap fixed: watched companies are now private). Details in [[M9-report]].
 - 2026-12-22: ✅ Milestone 8 built, tested and pushed (CI green, not deployed yet): **Draft outreach** / **Copy prompt** on each lead; your AI finds people on public pages (each with its source link) and drafts a LinkedIn note (≤ 300), an after-accept message and a cold email. It never sends. New Outreach page with confirm, Copy draft, I sent it and follow-up dates, plus networking by company. Details in [[M8-report]].
