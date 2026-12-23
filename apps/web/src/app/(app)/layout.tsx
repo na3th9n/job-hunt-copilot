@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { Nav } from "./nav";
+import { SetupBannerView } from "./welcome/setup-banner";
 
 /**
  * The sidebar is drawn straight away (it is the same for everyone); the
@@ -22,7 +25,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </form>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
+      <main className="min-w-0 flex-1 px-8 py-8">
+        <Suspense fallback={null}>
+          <SetupBanner />
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }
@@ -34,7 +42,19 @@ async function UserBox() {
       <div data-testid="user-name" className="truncate font-medium">
         {user.name}
       </div>
-      {user.isAdmin && <div className="text-xs text-muted-foreground">Admin</div>}
+      {user.isAdmin && (
+        <Link href="/admin" className="block text-xs text-muted-foreground hover:text-foreground hover:underline" data-testid="admin-link">
+          Admin
+        </Link>
+      )}
     </>
   );
+}
+
+/** "Finish setting up" until the user has saved a profile (M9 onboarding). */
+async function SetupBanner() {
+  await getCurrentUser();
+  const db = await createClient();
+  const { data } = await db.from("profiles").select("user_id").maybeSingle();
+  return data ? null : <SetupBannerView />;
 }

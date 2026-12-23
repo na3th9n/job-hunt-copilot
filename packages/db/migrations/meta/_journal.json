@@ -43,6 +43,13 @@
       "when": 1797842022608,
       "tag": "0005_m4_m9",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797987815259,
+      "tag": "0006_m9_company_privacy",
+      "breakpoints": true
     }
   ]
 }

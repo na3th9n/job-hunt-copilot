@@ -6,6 +6,7 @@ const TABS = [
   { href: "/settings", label: "Profile" },
   { href: "/settings/searches", label: "Searches" },
   { href: "/settings/ai", label: "Connect your AI" },
+  { href: "/settings/data", label: "Your data" },
 ];
 
 export function SettingsTabs() {

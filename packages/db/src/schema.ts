@@ -178,6 +178,12 @@ export const companies = pgTable(
     defenseEvidence: text("defense_evidence"),
     description: text("description"),
     lastEnrichedAt: timestamp("last_enriched_at", { withTimezone: true }),
+    /**
+     * M9: true when a user created the row by watching a company. Only users who
+     * watch it can read it (RLS), and it is removed when nobody watches it any more,
+     * so one user's watch-list never shows up for anyone else.
+     */
+    addedByUser: boolean("added_by_user").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("companies_name_idx").on(sql`lower(${t.name})`)],

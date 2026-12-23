@@ -7,7 +7,8 @@ Last updated: 2026-12-22
 
 ## 🟥 Needs you
 
-- Nothing right now. 🟨 Next: set up the Daily run as a scheduled task in Claude Desktop (Settings → Connect your AI); your first summary email comes after its first run.
+- 🟥 M9 is built and tested but **not pushed**: say "push M9" to push and deploy it. Then invite **one** friend from the new Admin page (the roadmap's friend trial).
+- 🟨 Next: set up the Daily run as a scheduled task in Claude Desktop (Settings → Connect your AI); your first summary email comes after its first run.
 
 ## 🟨 Worth a glance
 
@@ -17,6 +18,7 @@ Last updated: 2026-12-22
 
 ## Recent changes
 
+- 2026-12-22: ✅ Milestone 9 built and tested (not pushed): Admin page (allow-list, users), Welcome setup for new friends (incl. ChatGPT/Gemini steps), Company pages + watch-list + "Network at this company", Settings → Your data (export / delete), security review (one gap fixed: watched companies are now private). Details in [[M9-report]].
 - 2026-12-22: ✅ Milestone 8 built, tested and pushed (CI green, not deployed yet): **Draft outreach** / **Copy prompt** on each lead; your AI finds people on public pages (each with its source link) and drafts a LinkedIn note (≤ 300), an after-accept message and a cold email. It never sends. New Outreach page with confirm, Copy draft, I sent it and follow-up dates, plus networking by company. Details in [[M8-report]].
 - 2026-12-22: ✅ Milestone 7 built and tested (not pushed yet): one Daily run prompt to schedule in Claude Desktop; new Today page (notifications, run health, Run now, email on/off), and the app opens on it; a summary email right after your AI's daily run (only when something changed, never on a day without a run); Runs shows how each run arrived; Shadow mode compares your old Sheet with the app. Details in [[M7-report]]. Pushed and deployed 2026-12-22, CI green; Resend set up; the 7am job is active.
 - 2026-12-22: ✅ Milestone 6 built and tested (not pushed yet): your AI's Application tracking prompt updates your applications from your job emails (ids + one-line summaries only); new Inbox page for emails waiting on your reply, plus company aliases; "Applied" with no word for 30+ days becomes "Rejected" automatically. Eval 17/17. Details in [[M6-report]]. Pushed 2026-12-22, CI green.

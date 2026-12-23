@@ -72,8 +72,11 @@ test("leads: filter, move with j/k, skip with s, and it sticks after a refresh",
 
   await page.keyboard.press("j");
   await expect(page.getByTestId("side-panel")).toContainText("Globex");
+  // The list updates straight away; wait for the save itself before reloading.
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && Boolean(r.request().headers()["next-action"]));
   await page.keyboard.press("s");
   await expect(page.getByTestId("toast")).toHaveText("Globex: Skipped");
+  await saved;
   await expect(page.getByTestId("row")).toHaveCount(1);
 
   await page.reload();

@@ -1,8 +1,10 @@
 # Status
 
-Last updated: 2026-12-15
+Last updated: 2026-12-22
 
-**Current milestone:** 3 (Profile, search settings, Connect your AI) is done and live (signed off on CI + Claude's QA, D21). M2 ✅ too. Milestone 1 ✅ signed off 2026-12-11.
+**Current milestone:** all 9 milestones are built. M1–M8 pushed (M1–M7 deployed). M9 (friends-ready, company pages, networking) built and tested locally, not pushed yet. Next: the one-friend trial.
+
+**M4–M9 in one line each:** connector + Job search prompt + scoring (M4); more sources, paste a job link, lead upkeep (M5); Application tracking prompt + Inbox (M6); Daily run, Today page, summary email (M7); Outreach workspace + queue (M8); Admin, Welcome, Companies, export/delete, security review (M9). Details in each report.
 
 ## What works
 

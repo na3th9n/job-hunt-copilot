@@ -8,6 +8,7 @@ eval-data/
 
 node_modules/
 .next/
+.next-*/
 .turbo/
 dist/
 .DS_Store

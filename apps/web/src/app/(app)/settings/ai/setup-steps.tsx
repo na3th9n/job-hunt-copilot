@@ -28,7 +28,7 @@ const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
   </li>
 );
 
-/** How to connect your own AI: Claude Desktop (connector), Claude Code, the import link and the file upload. */
+/** How to connect your own AI: Claude Desktop (connector), Claude Code, ChatGPT/Gemini (file), the import link and the file upload. */
 export function SetupSteps({ appUrl }: { appUrl: string }) {
   const importExample = `curl -X POST ${appUrl}/api/import \\
   -H "Authorization: Bearer ${KEY}" \\
@@ -98,6 +98,28 @@ export function SetupSteps({ appUrl }: { appUrl: string }) {
       <Section title="Claude Code">
         <p className="text-sm text-muted-foreground">Add the connector once from a terminal (replace the key):</p>
         <CodeBlock code={`claude mcp add --transport http job-hunt-copilot ${appUrl}/api/mcp --header "Authorization: Bearer ${KEY}"`} testId="claude-code-cmd" />
+      </Section>
+
+      <Section title="ChatGPT, Gemini or another chat AI">
+        <p className="text-sm text-muted-foreground">
+          These can&apos;t use the connector with an import key yet, so they hand their results back as a file. No key needed. Turn on web search
+          (ChatGPT: “Search”; Gemini has it on by default) so it can read job pages.
+        </p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm" data-testid="other-ai-steps">
+          <li>Copy a prompt from the Prompts section below (start with the Job search prompt) and paste it into a new chat.</li>
+          <li>
+            When it finishes, ask: “Give me the results as the <code className="font-mono text-xs">{`{ "calls": [...] }`}</code> JSON file the prompt
+            describes.” Download the file (or paste its text into a file ending in <code className="font-mono text-xs">.json</code>).
+          </li>
+          <li>
+            Upload it on the{" "}
+            <Link href="/import" className="underline underline-offset-4">
+              Import page
+            </Link>{" "}
+            under “Results file from your AI”. Your new leads show up on the Leads page.
+          </li>
+          <li>Never let it send an email, a message or an application for you: the prompts only ask it to draft.</li>
+        </ol>
       </Section>
 
       <Section title="No connector? Use the import link or a file">

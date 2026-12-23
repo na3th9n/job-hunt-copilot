@@ -31,7 +31,7 @@ flowchart LR
 
 | Piece | What it does | Where it lives |
 |---|---|---|
-| Web app | The pages you click: Leads, Applications, Outreach, Runs, Import, Settings (profile, searches with version history, import keys for your AI). Plain look (D14), built with shadcn/ui and TanStack Table. | `apps/web`, hosted on Vercel |
+| Web app | The pages you click: Today, Leads, Applications, Inbox, Outreach, Companies (one page per company, watch-list), Runs, Import, Settings (profile, searches with version history, Connect your AI, Your data: export / delete), Welcome (new-user setup) and Admin (allow-list, admins only). Plain look (D14), built with shadcn/ui and TanStack Table. | `apps/web`, hosted on Vercel |
 | Sheet importer | Reads the CSV exports of your Google Sheet, shows a preview, and saves the rows as you (so the security rules apply). Each row has a "dedupe key", so importing twice adds nothing. | `packages/core/src/import` |
 | Sign-in | Google sign-in through Supabase. You get in only if your email is on the **allow-list**. | Supabase Auth + `allow_list` table |
 | Database | All your data. Every row has an owner, and **Row Level Security** means the database itself refuses to show one person's rows to another. Diagrams: [[DATABASE]]. | Supabase Postgres; schema in `packages/db` |
@@ -64,6 +64,8 @@ The app makes no AI calls. Your own AI (for example a Claude Desktop scheduled t
 - **Row Level Security** on every table. Tests create two users and prove neither can read, change or delete the other's rows, in every table.
 - **Allow-list:** a signed-in Google account that isn't on the list can't read anything, even rows it somehow owns.
 - **Server-only data** (for example import keys, stored only in hashed form) has no browser access at all.
+- **The connector and import link** run every query as the key's owner under the same Row Level Security, and a key stops working once revoked or once its owner leaves the allow-list.
+- **Your data is yours (M9):** Settings → Your data downloads everything as JSON, or deletes the account and every row (a test proves nothing is left). The Admin page shows emails, dates and counts only, never anyone's leads or notes. Companies you add to your watch-list are visible only to you.
 - **Public repo, no secrets:** a secret scanner (gitleaks) runs before every commit and in CI. `.env.local` and `docs/private/` are never committed.
 
 ## Repo layout

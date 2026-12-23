@@ -32,6 +32,7 @@ erDiagram
         enum ats_type "greenhouse, ashby, lever..."
         bool is_yc
         bool is_defense
+        bool added_by_user "M9: only its watchers can see it"
     }
     USER_COMPANY_PREFS {
         uuid company_id PK
@@ -230,7 +231,7 @@ These hang directly off your sign-in account and don't link to other tables:
 | Kind | Tables | Rule |
 |---|---|---|
 | 🔒 **Yours only** | profiles, tracks, leads, applications, application_events, contacts, outreach, runs, filtered_out, search_configs, search_config_versions, source_cursors, user_company_prefs | You see and change only rows with your `user_id`, and only if you're on the allow-list. Tested on every table. |
-| 🌐 **Shared, read-only** | companies, application_statuses | Every allowed user can read them; only the server writes them. A company is looked up once and shared, so each user doesn't re-research the same company. |
+| 🌐 **Shared, read-only** | companies, application_statuses | Every allowed user can read them; only the server writes them. A company is looked up once and shared, so each user doesn't re-research the same company. Exception (M9): a company a user added by watching it (`added_by_user`) is readable only by users who watch it, and is removed when nobody watches it any more. |
 | 🗝️ **Yours, partly hidden** | import_keys | You can see your keys' names, first characters and dates, never the scrambled copy. Keys are created and revoked only through two database functions, never edited directly. |
 | 🚪 **Access list** | allow_list | You can see your own entry (to know if you're admin). Only the owner adds people. |
 
