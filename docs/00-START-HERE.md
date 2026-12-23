@@ -7,7 +7,7 @@ Last updated: 2026-12-22
 
 ## 🟥 Needs you
 
-- 🟥 M9 is built and tested but **not pushed**: say "push M9" to push and deploy it. Then invite **one** friend from the new Admin page (the roadmap's friend trial).
+- 🟥 M8 and M9 are ready to go live together: M8 is pushed (CI green) but not deployed; M9 is built and tested but **not pushed**. Say "push and deploy" to push M9 (plus the M8 sign-off note) and deploy both. Then invite **one** friend from the new Admin page (the roadmap's friend trial).
 - 🟨 Next: set up the Daily run as a scheduled task in Claude Desktop (Settings → Connect your AI); your first summary email comes after its first run.
 
 ## 🟨 Worth a glance
