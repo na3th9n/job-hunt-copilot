@@ -1,7 +1,7 @@
 # Milestone 9: Friends-ready + networking + company pages (report)
 
 **Dates:** 2026-12-21 → 2026-12-22
-**Status:** Built and tested. Not pushed yet. Signed off by Claude (D21) once CI is green.
+**Status:** Done. Pushed and deployed 2026-12-22 together with M8, CI green (3/3 jobs). Migration 0006 applied to the live database. Signed off by Claude (D21).
 
 ## Review card (Nathan: read only this part)
 

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-22
 
-**Current milestone:** all 9 milestones are built. M1–M8 pushed (M1–M7 deployed; M8 deploys together with M9). M9 (friends-ready, company pages, networking) built and tested locally, not pushed yet. Next: the one-friend trial.
+**Current milestone:** all 9 milestones are built and live (M8 and M9 deployed 2026-12-22). Next: the one-friend trial.
 
 **M4–M9 in one line each:** connector + Job search prompt + scoring (M4); more sources, paste a job link, lead upkeep (M5); Application tracking prompt + Inbox (M6); Daily run, Today page, summary email (M7); Outreach workspace + queue (M8); Admin, Welcome, Companies, export/delete, security review (M9). Details in each report.
 
