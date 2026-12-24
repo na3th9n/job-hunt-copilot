@@ -59,6 +59,12 @@ No database changes.
 
 D25 in [[DECISIONS]].
 
+## Fix after sign-off (2026-12-24)
+
+- Pages you go back to (sidebar or browser Back) now show current data. Profile, welcome and company-preference forms update the fields you haven't typed in.
+- Reviewed by the code-reviewer agent: no 🟥. Its two 🟨 findings were fixed with tests; those two fixes weren't re-reviewed.
+- ⬜ The Runs list could briefly show an older status, and the demo still drops unsaved text if its data changes while you're away.
+
 ## Known issues and risks
 
 - The reviewer thinks the real app may share the first finding (a page you already visited showing old data until reloaded). Not checked; it would predate this milestone.

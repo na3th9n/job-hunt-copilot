@@ -20,6 +20,7 @@ Last updated: 2026-12-24
 
 ## Recent changes
 
+- 2026-12-24: ✅ Fix: pages you go back to now show current data, and Settings forms no longer overwrite newer values. Also quiets a dev-only warning on the demo.
 - 2026-12-24: ✅ Milestone 11 live (CI green): a public demo at `/demo` with made-up data, plus a "Try the demo" link on sign-in. The Office Tower game (Milestone 10) is parked on the branch `game/office-tower` (pushed, not merged, not deployed).
 - 2026-12-22: ✅ Milestones 8 and 9 deployed together (CI green, live). M9: Admin page (allow-list, users), Welcome setup for new friends (incl. ChatGPT/Gemini steps), Company pages + watch-list + "Network at this company", Settings → Your data (export / delete), security review (one gap fixed: watched companies are now private). Details in [[M9-report]].
 - 2026-12-22: ✅ Milestone 8 built, tested and pushed (CI green, not deployed yet): **Draft outreach** / **Copy prompt** on each lead; your AI finds people on public pages (each with its source link) and drafts a LinkedIn note (≤ 300), an after-accept message and a cold email. It never sends. New Outreach page with confirm, Copy draft, I sent it and follow-up dates, plus networking by company. Details in [[M8-report]].
