@@ -1,6 +1,8 @@
 import { LeadsScreen } from "../_lib/screens";
 
 export const metadata = { title: "Leads (demo) · Job Hunt Copilot" };
+// The demo draws its pages in the browser only, so skip Next.js\'s dev-only instant-navigation check.
+export const instant = false;
 
 export default function Page() {
   return <LeadsScreen />;
