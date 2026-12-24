@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { RunsView, type RunRow } from "./runs-view";
+import { useServerState } from "@/lib/use-server-state";
 
 export type { RunRow };
 
 /** Runs list that updates live: Supabase Realtime pushes every change to this user's runs rows. */
 export function RunsLive({ userId, initialRuns }: { userId: string; initialRuns: RunRow[] }) {
-  const [runs, setRuns] = useState(initialRuns);
+  const [runs, setRuns] = useServerState(initialRuns);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export function RunsLive({ userId, initialRuns }: { userId: string; initialRuns:
       cancelled = true;
       if (channel) supabase.removeChannel(channel);
     };
-  }, [userId]);
+  }, [userId, setRuns]);
 
   return <RunsView runs={runs} live={live} />;
 }

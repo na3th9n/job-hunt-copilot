@@ -20,6 +20,7 @@ import {
   isFollowUpDue,
   type OutreachStatus,
 } from "./rules";
+import { useServerDraft, useServerState } from "@/lib/use-server-state";
 
 export type ContactRow = {
   id: string;
@@ -104,8 +105,8 @@ export function OutreachView({ contacts: initialContacts, outreach: initialOutre
   const { outreachQueuePrompt } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
-  const [contacts, setContacts] = useState(initialContacts);
-  const [outreach, setOutreach] = useState(initialOutreach);
+  const [contacts, setContacts] = useServerState(initialContacts);
+  const [outreach, setOutreach] = useServerState(initialOutreach);
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -442,7 +443,7 @@ function hostOf(url: string) {
 function OutreachItem({ row: o, today, hydrated, unconfirmed, onRow }: { row: OutreachRow; today: string; hydrated: boolean; unconfirmed: boolean; onRow: (o: OutreachRow) => void }) {
   const { saveOutreachNotes, setOutreachStatus } = useActions();
   const [busy, start] = useTransition();
-  const [notes, setNotes] = useState(o.notes ?? "");
+  const [notes, setNotes] = useServerDraft(o.notes ?? "");
   const [msg, setMsg] = useState<string | null>(null);
   const due = isFollowUpDue(o, today);
 
@@ -567,7 +568,7 @@ function Draft({ label, text, hydrated, testId }: { label: string; text: string;
 /** The LinkedIn note: editable, with a live count against the 300-character limit. Saved when you click away. */
 function NoteDraft({ rowId, initial, hydrated, onSaved }: { rowId: string; initial: string; hydrated: boolean; onSaved: (text: string) => void }) {
   const { saveConnectionNote } = useActions();
-  const [text, setText] = useState(initial);
+  const [text, setText] = useServerDraft(initial);
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, start] = useTransition();

@@ -12,6 +12,7 @@ import { useHotkeys } from "@/lib/use-hotkeys";
 import { OutreachButtons } from "./outreach-button";
 import { PasteLink } from "./paste-link";
 import { ScoreBreakdown, breakdownTitle, type StoredBreakdown } from "./score-breakdown";
+import { useServerState } from "@/lib/use-server-state";
 
 export type LeadRow = {
   id: string;
@@ -123,7 +124,7 @@ const STATUS_ORDER: LeadStatus[] = ["not_applied", "pending", "applied", "skippe
 export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
   const { setLeadStatus } = useActions();
   const href = useAppHref();
-  const [leads, setLeads] = useState(initialLeads);
+  const [leads, setLeads] = useServerState(initialLeads);
   const [status, setStatus] = useState<string>("not_applied");
   const [priority, setPriority] = useState("");
   const [track, setTrack] = useState("");

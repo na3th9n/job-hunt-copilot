@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useServerState } from "@/lib/use-server-state";
 
 export type NotificationRow = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 
@@ -23,7 +24,7 @@ export function Notifications({ initial }: { initial: NotificationRow[] }) {
   const { markAllRead, markRead } = useActions();
   const href = useAppHref();
   const hydrated = useHydrated();
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useServerState(initial);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const unread = rows.filter((r) => !r.read_at).length;
@@ -129,7 +130,7 @@ export function RunDailyButton() {
 export function DigestToggle({ initial }: { initial: boolean }) {
   const { setDigestEmail } = useActions();
   const hydrated = useHydrated();
-  const [on, setOn] = useState(initial);
+  const [on, setOn] = useServerState(initial);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (

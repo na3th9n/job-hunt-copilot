@@ -8,6 +8,7 @@ import { FilterSelect, SearchBox } from "@/components/filter-select";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/lib/labels";
 import { useHotkeys } from "@/lib/use-hotkeys";
+import { useServerDraft, useServerState } from "@/lib/use-server-state";
 
 export type ApplicationRow = {
   id: string;
@@ -47,7 +48,7 @@ export function ApplicationsView({
   events: EventRow[];
   statuses: StatusRow[];
 }) {
-  const [apps, setApps] = useState(initialApps);
+  const [apps, setApps] = useServerState(initialApps);
   const [status, setStatus] = useState("active");
   const [query, setQuery] = useState("");
   const [sorting, setSorting] = useState<SortingState>([{ id: "date_applied", desc: true }]);
@@ -205,7 +206,7 @@ function ApplicationPanel({
   onClose: () => void;
 }) {
   const { saveApplicationNotes } = useActions();
-  const [notes, setNotes] = useState(app.notes ?? "");
+  const [notes, setNotes] = useServerDraft(app.notes ?? "");
   const [state, setState] = useState<"idle" | "saved" | string>("idle");
   const [pending, startTransition] = useTransition();
   const dirty = notes !== (app.notes ?? "");

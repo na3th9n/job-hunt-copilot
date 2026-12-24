@@ -4,6 +4,7 @@ import { RealAppEnv } from "@/components/real-app-env";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Nav } from "./nav";
+import { RefreshOnBack } from "./refresh-on-back";
 import { SetupBannerView } from "./welcome/setup-banner";
 
 /**
@@ -32,6 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SetupBanner />
         </Suspense>
         {children}
+        <RefreshOnBack />
       </main>
     </div>
     </RealAppEnv>
