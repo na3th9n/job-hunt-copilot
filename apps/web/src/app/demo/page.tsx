@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
+// The demo is all browser data; skip Next's instant-navigation check (dev only).
+export const instant = false;
+
 export const metadata = { title: "How it works (demo) · Job Hunt Copilot" };
 
 const STEPS: Array<{ title: string; text: string; links: Array<[string, string]> }> = [
