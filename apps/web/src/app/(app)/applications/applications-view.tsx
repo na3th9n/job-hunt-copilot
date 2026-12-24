@@ -206,7 +206,7 @@ function ApplicationPanel({
   onClose: () => void;
 }) {
   const { saveApplicationNotes } = useActions();
-  const [notes, setNotes] = useServerDraft(app.notes ?? "");
+  const [notes, setNotes, savedNotes] = useServerDraft(app.notes ?? "");
   const [state, setState] = useState<"idle" | "saved" | string>("idle");
   const [pending, startTransition] = useTransition();
   const dirty = notes !== (app.notes ?? "");
@@ -217,6 +217,7 @@ function ApplicationPanel({
       if (res.error) setState(res.error);
       else {
         setState("saved");
+        savedNotes(notes);
         onSaved(notes.trim() === "" ? null : notes);
       }
     });
