@@ -1,4 +1,5 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import {
   SCORE_FACTORS,
   SCORE_FACTOR_LABELS,
@@ -14,7 +15,6 @@ import { useState, useTransition } from "react";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { copySearch, deleteSearch, newSearch, restoreVersion, saveSearch, setSearchEnabled } from "../actions";
 import { Field, LinesField, Section, inputCls, toLines } from "../fields";
 
 export type Search = { id: string; name: string; settings: SearchSettingsInput; enabled: boolean; version: number; created_at: string };
@@ -27,6 +27,7 @@ const normalize = (s: SearchSettingsInput) => {
 };
 
 export function SearchesView({ searches, versions }: { searches: Search[]; versions: Version[] }) {
+  const { copySearch, deleteSearch, newSearch, restoreVersion, saveSearch, setSearchEnabled } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
   const [selected, setSelected] = useState<string | null>(searches[0]?.id ?? null);

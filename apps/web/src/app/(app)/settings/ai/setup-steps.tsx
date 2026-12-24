@@ -29,7 +29,7 @@ const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
 );
 
 /** How to connect your own AI: Claude Desktop (connector), Claude Code, ChatGPT/Gemini (file), the import link and the file upload. */
-export function SetupSteps({ appUrl }: { appUrl: string }) {
+export function SetupSteps({ appUrl, base = "" }: { appUrl: string; base?: string }) {
   const importExample = `curl -X POST ${appUrl}/api/import \\
   -H "Authorization: Bearer ${KEY}" \\
   -H "Content-Type: application/json" \\
@@ -113,7 +113,7 @@ export function SetupSteps({ appUrl }: { appUrl: string }) {
           </li>
           <li>
             Upload it on the{" "}
-            <Link href="/import" className="underline underline-offset-4">
+            <Link href={`${base}/import`} className="underline underline-offset-4">
               Import page
             </Link>{" "}
             under “Results file from your AI”. Your new leads show up on the Leads page.
@@ -130,7 +130,7 @@ export function SetupSteps({ appUrl }: { appUrl: string }) {
         <CodeBlock code={importExample} testId="import-link-example" />
         <p className="text-sm text-muted-foreground">
           Or ask your AI to write the same <code className="font-mono text-xs">{`{ "calls": [...] }`}</code> JSON to a file and upload it on the{" "}
-          <Link href="/import" className="underline underline-offset-4">
+          <Link href={`${base}/import`} className="underline underline-offset-4">
             Import page
           </Link>{" "}
           (“Results file from your AI”). No key needed for an upload: you’re already signed in.

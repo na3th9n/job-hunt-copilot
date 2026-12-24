@@ -1,10 +1,10 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useState, useTransition } from "react";
 import { IMPORT_KIND_LABELS, type ImportKind } from "@jhc/core/labels";
 import type { ImportOutcome, ImportPreview } from "@jhc/core";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { importCsv, previewCsv } from "./actions";
 
 type FileState = {
   id: string;
@@ -20,6 +20,7 @@ type FileState = {
 const KIND_OPTIONS = Object.entries(IMPORT_KIND_LABELS) as Array<[ImportKind, string]>;
 
 export function ImportView() {
+  const { importCsv, previewCsv } = useActions();
   const [files, setFiles] = useState<FileState[]>([]);
   const [, startTransition] = useTransition();
   const hydrated = useHydrated();

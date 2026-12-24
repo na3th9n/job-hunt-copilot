@@ -4,11 +4,12 @@
  * queue; the user's own AI fills in the lead on its next run (get_queue). The
  * app never opens the link itself. Also a small "Check job sources now".
  */
+import { useActions } from "@/components/app-env";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { addJobLink, cancelJobLink, checkSourcesNow, listJobLinks, type JobLink } from "./paste-link-actions";
+import type { JobLink } from "./paste-link-actions";
 
 const STATUS: Record<JobLink["status"], { label: string; cls: string }> = {
   open: { label: "Waiting for your AI", cls: "bg-muted text-muted-foreground" },
@@ -19,6 +20,7 @@ const STATUS: Record<JobLink["status"], { label: string; cls: string }> = {
 };
 
 export function PasteLink() {
+  const { addJobLink, cancelJobLink, checkSourcesNow, listJobLinks } = useActions();
   const hydrated = useHydrated();
   const [url, setUrl] = useState("");
   const [links, setLinks] = useState<JobLink[]>([]);
@@ -28,7 +30,7 @@ export function PasteLink() {
   const [pending, start] = useTransition();
   const [checking, startCheck] = useTransition();
 
-  const refresh = useCallback(() => listJobLinks().then(setLinks, () => {}), []);
+  const refresh = useCallback(() => listJobLinks().then(setLinks, () => {}), [listJobLinks]);
   useEffect(() => {
     refresh();
   }, [refresh]);

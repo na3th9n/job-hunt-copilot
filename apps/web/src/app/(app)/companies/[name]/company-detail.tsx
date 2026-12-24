@@ -1,9 +1,9 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { addJobBoard, networkAtCompany, saveCompanyPrefs, unwatchCompany, watchCompany } from "../actions";
 
 const inputCls =
   "w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30";
@@ -41,6 +41,7 @@ export function CompanyActions({
   queued: boolean;
   searches: Array<{ id: string; name: string; boards: string[] }>;
 }) {
+  const { addJobBoard, networkAtCompany, unwatchCompany, watchCompany } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -151,6 +152,7 @@ export function CompanyPrefsForm({
   initial: { tierOverride: number | null; locationExempt: boolean; notes: string };
   sharedTier: number | null;
 }) {
+  const { saveCompanyPrefs } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
   const [tier, setTier] = useState(initial.tierOverride?.toString() ?? "");

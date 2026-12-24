@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { RealAppEnv } from "@/components/real-app-env";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Nav } from "./nav";
@@ -12,6 +13,7 @@ import { SetupBannerView } from "./welcome/setup-banner";
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <RealAppEnv>
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-52 shrink-0 flex-col border-r border-border p-4">
         <div className="mb-6 font-semibold">Job Hunt Copilot</div>
@@ -32,6 +34,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
     </div>
+    </RealAppEnv>
   );
 }
 

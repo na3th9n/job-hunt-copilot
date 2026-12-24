@@ -1,4 +1,5 @@
 "use client";
+import { useActions, useAppHref, useIsDemo } from "@/components/app-env";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -6,7 +7,6 @@ import { LocalTime } from "@/components/local-time";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { deleteAlias, saveAlias, setInboxDone } from "./actions";
 
 export type InboxRow = {
   id: string;
@@ -28,6 +28,7 @@ const inputCls =
 const gmailUrl = (id: string) => `https://mail.google.com/mail/u/0/#all/${encodeURIComponent(id)}`;
 
 export function InboxView({ items: initial, aliases }: { items: InboxRow[]; aliases: AliasRow[] }) {
+  const { setInboxDone } = useActions();
   const hydrated = useHydrated();
   const [items, setItems] = useState(initial);
   const [undo, setUndo] = useState<InboxRow | null>(null);
@@ -113,6 +114,8 @@ export function InboxView({ items: initial, aliases }: { items: InboxRow[]; alia
 }
 
 function InboxItem({ item, onDone, onUndo }: { item: InboxRow; onDone?: () => void; onUndo?: () => void }) {
+  const href = useAppHref();
+  const demo = useIsDemo();
   const who = item.from_label ?? "Someone";
   return (
     <li className="flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between" data-testid="inbox-item">
@@ -131,22 +134,28 @@ function InboxItem({ item, onDone, onUndo }: { item: InboxRow; onDone?: () => vo
         {item.application && (
           <p className="text-xs text-muted-foreground" data-testid="inbox-application">
             About:{" "}
-            <Link href="/applications" className="underline underline-offset-2 hover:text-foreground">
+            <Link href={href("/applications")} className="underline underline-offset-2 hover:text-foreground">
               {item.application.company_name} · {item.application.position}
             </Link>
           </p>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <a
-          href={gmailUrl(item.gmail_message_id)}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm underline underline-offset-2 hover:text-foreground"
-          data-testid="open-gmail"
-        >
-          Open in Gmail
-        </a>
+        {demo ? (
+          <span className="text-sm text-muted-foreground" data-testid="open-gmail-off">
+            Open in Gmail (off in the demo)
+          </span>
+        ) : (
+          <a
+            href={gmailUrl(item.gmail_message_id)}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm underline underline-offset-2 hover:text-foreground"
+            data-testid="open-gmail"
+          >
+            Open in Gmail
+          </a>
+        )}
         {onDone && (
           <Button size="sm" variant="outline" onClick={onDone} data-testid="mark-done">
             Mark done
@@ -163,6 +172,7 @@ function InboxItem({ item, onDone, onUndo }: { item: InboxRow; onDone?: () => vo
 }
 
 function Aliases({ aliases }: { aliases: AliasRow[] }) {
+  const { deleteAlias, saveAlias } = useActions();
   const router = useRouter();
   const [alias, setAlias] = useState("");
   const [company, setCompany] = useState("");

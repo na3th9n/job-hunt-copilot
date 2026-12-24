@@ -1,10 +1,10 @@
 "use client";
+import { useActions, useAppHref } from "@/components/app-env";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { markAllRead, markRead, runDailyNow, setDigestEmail } from "./actions";
 
 export type NotificationRow = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 
@@ -20,6 +20,8 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export function Notifications({ initial }: { initial: NotificationRow[] }) {
+  const { markAllRead, markRead } = useActions();
+  const href = useAppHref();
   const hydrated = useHydrated();
   const [rows, setRows] = useState(initial);
   const [error, setError] = useState<string>();
@@ -70,7 +72,7 @@ export function Notifications({ initial }: { initial: NotificationRow[] }) {
                   </div>
                   <div className={n.read_at ? "" : "font-medium"}>
                     {n.link ? (
-                      <Link href={n.link} className="hover:underline" onClick={() => !n.read_at && readOne(n.id)}>
+                      <Link href={href(n.link)} className="hover:underline" onClick={() => !n.read_at && readOne(n.id)}>
                         {n.title}
                       </Link>
                     ) : (
@@ -94,6 +96,7 @@ export function Notifications({ initial }: { initial: NotificationRow[] }) {
 }
 
 export function RunDailyButton() {
+  const { runDailyNow } = useActions();
   const hydrated = useHydrated();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -124,6 +127,7 @@ export function RunDailyButton() {
 }
 
 export function DigestToggle({ initial }: { initial: boolean }) {
+  const { setDigestEmail } = useActions();
   const hydrated = useHydrated();
   const [on, setOn] = useState(initial);
   const [error, setError] = useState<string>();

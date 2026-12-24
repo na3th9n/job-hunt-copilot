@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignInButton } from "./sign-in-button";
 
@@ -18,6 +19,13 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
         <SignInError searchParams={searchParams} />
       </Suspense>
       <SignInButton />
+      <p className="text-sm text-muted-foreground">
+        Not invited?{" "}
+        <Link href="/demo" prefetch={false} className="text-highlight underline-offset-4 hover:underline" data-testid="try-demo">
+          Try the demo
+        </Link>{" "}
+        with made-up data.
+      </p>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useAppHref } from "@/components/app-env";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
@@ -37,6 +38,7 @@ export function reasonGroup(reason: string): string {
 
 /** The filtered-out log: every posting the user's AI skipped, with its reason (spec §6.8). */
 export function FilteredView({ rows, runs, limit }: { rows: FilteredRow[]; runs: FilteredRun[]; limit: number }) {
+  const href = useAppHref();
   const hydrated = useHydrated();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
@@ -80,7 +82,7 @@ export function FilteredView({ rows, runs, limit }: { rows: FilteredRow[]; runs:
         title="Filtered out"
         subtitle={`Postings your AI looked at and skipped, with the reason. ${rows.length >= limit ? `Showing the latest ${limit}.` : `${rows.length} in total.`} If a filter looks too strict, change it in Settings → Searches.`}
       >
-        <Link href="/leads" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href={href("/leads")} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           ← Leads
         </Link>
       </PageHeader>
@@ -149,7 +151,7 @@ export function FilteredView({ rows, runs, limit }: { rows: FilteredRow[]; runs:
                   <td className="px-3 py-1.5 text-muted-foreground">{r.source}</td>
                   <td className="px-3 py-1.5 text-muted-foreground">
                     {r.run_id ? (
-                      <Link href="/runs" className="underline-offset-4 hover:underline">
+                      <Link href={href("/runs")} className="underline-offset-4 hover:underline">
                         {runLabel(r.run_id)}
                       </Link>
                     ) : (

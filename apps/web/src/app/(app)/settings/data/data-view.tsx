@@ -1,12 +1,13 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
 import { Section, inputCls } from "../fields";
-import { deleteMyData } from "./actions";
 import { CONFIRM_PHRASE } from "./phrase";
 
-export function DataView({ email }: { email: string }) {
+export function DataView({ email, exportHref = "/api/export" }: { email: string; exportHref?: string }) {
+  const { deleteMyData } = useActions();
   const hydrated = useHydrated();
   const [confirmText, setConfirmText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function DataView({ email }: { email: string }) {
           inbox summaries, contacts, outreach drafts, queue, notifications, runs and company notes. Import keys are listed by name only (their secret is never stored).
         </p>
         <Button asChild variant="outline" size="sm">
-          <a href="/api/export" download data-testid="export-link">
+          <a href={exportHref} download={exportHref.startsWith("data:") ? "demo-data.json" : true} data-testid="export-link">
             Download my data (JSON)
           </a>
         </Button>

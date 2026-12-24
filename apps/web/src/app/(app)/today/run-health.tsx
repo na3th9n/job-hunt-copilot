@@ -12,7 +12,7 @@ const LABEL: Record<string, string> = {
 const DAY_MS = 26 * 3600_000;
 
 /** Last run per kind; red when an AI run hasn't arrived in about a day. */
-export function RunHealth({ runs, hasSearch, nowIso }: { runs: Record<string, LastRun | null>; hasSearch: boolean; nowIso: string }) {
+export function RunHealth({ runs, hasSearch, nowIso, runsHref = "/runs" }: { runs: Record<string, LastRun | null>; hasSearch: boolean; nowIso: string; runsHref?: string }) {
   const now = new Date(nowIso).getTime();
   const stale = (r: LastRun | null) => !r || now - new Date(r.created_at).getTime() > DAY_MS;
   const aiKinds = ["job_search", "tracking", "daily"];
@@ -29,7 +29,7 @@ export function RunHealth({ runs, hasSearch, nowIso }: { runs: Record<string, La
     >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Run health</h2>
-        <Link href="/runs" className="text-xs text-muted-foreground hover:underline">
+        <Link href={runsHref} className="text-xs text-muted-foreground hover:underline">
           All runs →
         </Link>
       </div>

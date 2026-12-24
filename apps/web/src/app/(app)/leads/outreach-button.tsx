@@ -1,10 +1,11 @@
 "use client";
 /** "Draft outreach" and "Copy prompt" for one lead (M8). Shown in the lead side panel. */
+import { useActions, useAppHref } from "@/components/app-env";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { getOutreachState, leadOutreachPrompt, queueOutreach, type QueueState } from "./outreach-actions";
+import type { QueueState } from "./outreach-actions";
 
 const STATE_LABEL: Record<NonNullable<QueueState>["status"], string> = {
   open: "Queued: your AI picks it up on its next Outreach run",
@@ -15,6 +16,8 @@ const STATE_LABEL: Record<NonNullable<QueueState>["status"], string> = {
 };
 
 export function OutreachButtons({ leadId, company, role }: { leadId: string; company: string; role: string }) {
+  const { getOutreachState, leadOutreachPrompt, queueOutreach } = useActions();
+  const href = useAppHref();
   const hydrated = useHydrated();
   // Keyed by lead, so switching leads in the panel never shows the previous lead's state.
   const [loaded, setLoaded] = useState<{ leadId: string; state: QueueState; drafts: number } | null>(null);
@@ -33,7 +36,7 @@ export function OutreachButtons({ leadId, company, role }: { leadId: string; com
     return () => {
       live = false;
     };
-  }, [leadId]);
+  }, [leadId, getOutreachState]);
 
   const inQueue = state?.status === "open" || state?.status === "claimed";
 
@@ -77,7 +80,7 @@ export function OutreachButtons({ leadId, company, role }: { leadId: string; com
         </p>
       )}
       {drafts > 0 && (
-        <Link href="/outreach" className="mt-1 block text-xs text-highlight underline-offset-4 hover:underline" data-testid="outreach-drafts-link">
+        <Link href={href("/outreach")} className="mt-1 block text-xs text-highlight underline-offset-4 hover:underline" data-testid="outreach-drafts-link">
           {drafts} draft{drafts === 1 ? "" : "s"} on the Outreach page →
         </Link>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { useActions, useAppHref } from "@/components/app-env";
 import Link from "next/link";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
@@ -8,7 +9,6 @@ import { FilterSelect, SearchBox, optionsFrom } from "@/components/filter-select
 import { Button } from "@/components/ui/button";
 import { LEAD_SOURCE_LABEL, LEAD_STATUS_LABEL, StatusDot, type LeadStatus } from "@/lib/labels";
 import { useHotkeys } from "@/lib/use-hotkeys";
-import { setLeadStatus } from "./actions";
 import { OutreachButtons } from "./outreach-button";
 import { PasteLink } from "./paste-link";
 import { ScoreBreakdown, breakdownTitle, type StoredBreakdown } from "./score-breakdown";
@@ -121,6 +121,8 @@ const STATUS_ORDER: LeadStatus[] = ["not_applied", "pending", "applied", "skippe
 
 /** Leads: dense table + side panel + Linear-style keys (D14). */
 export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
+  const { setLeadStatus } = useActions();
+  const href = useAppHref();
   const [leads, setLeads] = useState(initialLeads);
   const [status, setStatus] = useState<string>("not_applied");
   const [priority, setPriority] = useState("");
@@ -229,7 +231,7 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
           </span>
         }
       >
-        <Link href="/leads/filtered" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-testid="filtered-link">
+        <Link href={href("/leads/filtered")} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-testid="filtered-link">
           Filtered out →
         </Link>
       </PageHeader>

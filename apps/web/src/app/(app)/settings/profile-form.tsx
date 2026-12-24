@@ -1,8 +1,8 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { saveProfile } from "./actions";
 import { Field, LinesField, Section, inputCls, toLines } from "./fields";
 
 type ProofPoint = { name: string; oneLiner: string; whenToUse: string };
@@ -26,6 +26,7 @@ export type ProfileData = {
 const nul = (s: string) => (s.trim() === "" ? null : s.trim());
 
 export function ProfileForm({ initial }: { initial: ProfileData }) {
+  const { saveProfile } = useActions();
   const hydrated = useHydrated();
   const [f, setF] = useState({
     name: initial.name ?? "",

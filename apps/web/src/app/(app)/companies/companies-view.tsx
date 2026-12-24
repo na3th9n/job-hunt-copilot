@@ -1,4 +1,5 @@
 "use client";
+import { useActions, useAppHref } from "@/components/app-env";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -6,12 +7,13 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/lib/labels";
 import { useHydrated } from "@/lib/use-hydrated";
-import { unwatchCompany, watchCompany } from "./actions";
 import type { CompanySummary } from "./group";
 
 const inputCls = "h-8 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-ring";
 
 export function CompaniesView({ companies, statusLabels }: { companies: CompanySummary[]; statusLabels: Record<string, string> }) {
+  const { unwatchCompany, watchCompany } = useActions();
+  const href = useAppHref();
   const hydrated = useHydrated();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -105,7 +107,7 @@ export function CompaniesView({ companies, statusLabels }: { companies: CompanyS
                 return (
                   <tr key={c.key} className="border-t border-border hover:bg-accent/30" data-testid="company-row">
                     <td className="px-3 py-1.5">
-                      <Link href={`/companies/${encodeURIComponent(c.key)}`} className="font-medium hover:underline">
+                      <Link href={href(`/companies/${encodeURIComponent(c.key)}`)} className="font-medium hover:underline">
                         {c.name}
                       </Link>
                       {c.locationExempt && <span className="ml-2 text-xs text-muted-foreground">location exempt</span>}

@@ -1,11 +1,14 @@
 "use client";
+import { useActions, useAppHref } from "@/components/app-env";
 import Link from "next/link";
+import type { UploadCallResult } from "./results-actions";
 import { useState, useTransition } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
-import { uploadResults, type UploadCallResult } from "./results-actions";
 
 /** "Results file from your AI (.json)": runs the file's tool calls as you, and shows what each did. */
 export function ResultsUpload() {
+  const { uploadResults } = useActions();
+  const href = useAppHref();
   const hydrated = useHydrated();
   const [name, setName] = useState<string | null>(null);
   const [results, setResults] = useState<UploadCallResult[] | null>(null);
@@ -33,7 +36,7 @@ export function ResultsUpload() {
         <p className="mt-1 text-sm text-muted-foreground">
           If your AI can’t use the connector or the import link, ask it to write its results to a file (the prompts say how) and upload it here.
           Leads already saved are skipped and never overwritten.{" "}
-          <Link href="/settings/ai" className="underline underline-offset-4">
+          <Link href={href("/settings/ai")} className="underline underline-offset-4">
             Prompts and setup
           </Link>
         </p>

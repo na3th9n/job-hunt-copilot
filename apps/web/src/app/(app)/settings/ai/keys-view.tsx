@@ -1,15 +1,16 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
-import { createImportKey, revokeImportKey } from "../actions";
 import { Field, Section, inputCls } from "../fields";
 
 export type ImportKey = { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 
 export function KeysView({ keys }: { keys: ImportKey[] }) {
+  const { createImportKey, revokeImportKey } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
   const [name, setName] = useState("");

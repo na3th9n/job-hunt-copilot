@@ -1,4 +1,5 @@
 "use client";
+import { useActions } from "@/components/app-env";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { PageHeader } from "@/components/page-header";
@@ -7,7 +8,6 @@ import { FilterSelect, SearchBox } from "@/components/filter-select";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/lib/labels";
 import { useHotkeys } from "@/lib/use-hotkeys";
-import { saveApplicationNotes } from "./actions";
 
 export type ApplicationRow = {
   id: string;
@@ -204,6 +204,7 @@ function ApplicationPanel({
   onSaved: (notes: string | null) => void;
   onClose: () => void;
 }) {
+  const { saveApplicationNotes } = useActions();
   const [notes, setNotes] = useState(app.notes ?? "");
   const [state, setState] = useState<"idle" | "saved" | string>("idle");
   const [pending, startTransition] = useTransition();

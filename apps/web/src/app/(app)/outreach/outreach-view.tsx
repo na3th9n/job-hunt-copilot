@@ -5,12 +5,12 @@
  * with Copy buttons, and status tracking. The app never sends: "Mark sent"
  * just records that the user sent it themselves.
  */
+import { useActions } from "@/components/app-env";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/local-time";
 import { useHydrated } from "@/lib/use-hydrated";
-import { cancelQueueItem, confirmContact, outreachQueuePrompt, queueCompanyResearch, saveConnectionNote, saveOutreachNotes, setOutreachStatus } from "./actions";
 import {
   CHANNEL_LABEL,
   CONTACT_TYPE_LABEL,
@@ -101,6 +101,7 @@ const needsConfirm = (c: ContactRow) => c.source === "ai" && !c.confirmed_at;
 const companyKey = (s: string | null) => (s ?? "").trim().toLowerCase() || "(no company)";
 
 export function OutreachView({ contacts: initialContacts, outreach: initialOutreach, queue }: { contacts: ContactRow[]; outreach: OutreachRow[]; queue: QueueRow[] }) {
+  const { outreachQueuePrompt } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
   const [contacts, setContacts] = useState(initialContacts);
@@ -261,6 +262,7 @@ function QueuePanel({
   hydrated: boolean;
   onChanged: () => void;
 }) {
+  const { cancelQueueItem, queueCompanyResearch } = useActions();
   const [company, setCompany] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -365,6 +367,7 @@ function ContactCard({
   onContact: (c: ContactRow) => void;
   onRow: (o: OutreachRow) => void;
 }) {
+  const { confirmContact } = useActions();
   const [busy, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   const unconfirmed = needsConfirm(c);
@@ -437,6 +440,7 @@ function hostOf(url: string) {
 }
 
 function OutreachItem({ row: o, today, hydrated, unconfirmed, onRow }: { row: OutreachRow; today: string; hydrated: boolean; unconfirmed: boolean; onRow: (o: OutreachRow) => void }) {
+  const { saveOutreachNotes, setOutreachStatus } = useActions();
   const [busy, start] = useTransition();
   const [notes, setNotes] = useState(o.notes ?? "");
   const [msg, setMsg] = useState<string | null>(null);
@@ -562,6 +566,7 @@ function Draft({ label, text, hydrated, testId }: { label: string; text: string;
 
 /** The LinkedIn note: editable, with a live count against the 300-character limit. Saved when you click away. */
 function NoteDraft({ rowId, initial, hydrated, onSaved }: { rowId: string; initial: string; hydrated: boolean; onSaved: (text: string) => void }) {
+  const { saveConnectionNote } = useActions();
   const [text, setText] = useState(initial);
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState<string | null>(null);

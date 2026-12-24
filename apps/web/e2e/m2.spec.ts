@@ -61,6 +61,12 @@ test("import a CSV: preview, import, then importing again finds nothing new", as
 });
 
 test("leads: filter, move with j/k, skip with s, and it sticks after a refresh", async ({ page, context }) => {
+  // Acme and Globex are both priority 1 and were imported in the same instant, so
+  // their order is otherwise up to the database: make Globex the older one.
+  const local = localSupabase();
+  const admin = createClient(local.url, local.secretKey, { auth: { persistSession: false } });
+  await admin.from("leads").update({ created_at: "2026-01-01T00:00:00Z" }).eq("company_name", "Globex");
+
   await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
   await page.goto("/leads");
   await ready(page);
@@ -73,7 +79,7 @@ test("leads: filter, move with j/k, skip with s, and it sticks after a refresh",
   await page.keyboard.press("j");
   await expect(page.getByTestId("side-panel")).toContainText("Globex");
   // The list updates straight away; wait for the save itself before reloading.
-  const saved = page.waitForResponse((r) => r.request().method() === "POST" && Boolean(r.request().headers()["next-action"]));
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && Boolean(r.request().postData()?.includes('"skipped"')));
   await page.keyboard.press("s");
   await expect(page.getByTestId("toast")).toHaveText("Globex: Skipped");
   await saved;
