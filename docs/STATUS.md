@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 **Current milestone:** all 9 milestones are built and live (M8 and M9 deployed 2026-12-22). Next: the one-friend trial.
 
-**M11 (public demo at `/demo`)** is built, not yet deployed. **M10 (Office Tower game)** is parked on the branch `game/office-tower`.
+**M11 (public demo at `/demo`)** is live (2026-12-24). **M10 (Office Tower game)** is parked on the branch `game/office-tower`.
 
 **M4–M9 in one line each:** connector + Job search prompt + scoring (M4); more sources, paste a job link, lead upkeep (M5); Application tracking prompt + Inbox (M6); Daily run, Today page, summary email (M7); Outreach workspace + queue (M8); Admin, Welcome, Companies, export/delete, security review (M9). Details in each report.
 

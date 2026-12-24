@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useServerDraft } from "@/lib/use-server-state";
 
 const inputCls =
   "w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/30";
@@ -50,7 +51,9 @@ export function CompanyActions({
   const [watchMsg, setWatchMsg] = useState<Msg>(null);
   const guess = companyKey.replace(/ /g, "");
   const [board, setBoard] = useState(`greenhouse/${guess}`);
-  const [searchId, setSearchId] = useState(searches[0]?.id ?? "");
+  const [picked, setSearchId] = useState("");
+  // The list can change while this page is kept hidden; fall back to the first search.
+  const searchId = searches.some((s) => s.id === picked) ? picked : (searches[0]?.id ?? "");
   const boards = [...new Set(searches.flatMap((s) => s.boards))];
 
   return (
@@ -155,9 +158,9 @@ export function CompanyPrefsForm({
   const { saveCompanyPrefs } = useActions();
   const hydrated = useHydrated();
   const router = useRouter();
-  const [tier, setTier] = useState(initial.tierOverride?.toString() ?? "");
-  const [exempt, setExempt] = useState(initial.locationExempt);
-  const [notes, setNotes] = useState(initial.notes);
+  const [tier, setTier, savedTier] = useServerDraft(initial.tierOverride?.toString() ?? "");
+  const [exempt, setExempt, savedExempt] = useServerDraft(initial.locationExempt);
+  const [notes, setNotes, savedNotes] = useServerDraft(initial.notes);
   const [msg, setMsg] = useState<Msg>(null);
   const [pending, start] = useTransition();
 
@@ -172,6 +175,9 @@ export function CompanyPrefsForm({
             const res = await saveCompanyPrefs(name, { tierOverride: tier ? Number(tier) : null, locationExempt: exempt, notes: notes.trim() || null });
             if (res.error) setMsg({ ok: false, text: res.error });
             else {
+              savedTier(tier);
+              savedExempt(exempt);
+              savedNotes(notes);
               setMsg({ ok: true, text: "Saved." });
               router.refresh();
             }

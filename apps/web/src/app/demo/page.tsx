@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
+// The demo is all browser data; skip Next's instant-navigation check (dev only).
+export const instant = false;
+
 export const metadata = { title: "How it works (demo) · Job Hunt Copilot" };
 // The demo draws its pages in the browser only, so skip Next.js\'s dev-only instant-navigation check.
 export const instant = false;

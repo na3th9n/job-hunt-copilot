@@ -1,15 +1,15 @@
 # Milestone 11: Public demo (report)
 
 **Dates:** 2026-12-23
-**Status:** Built. Waiting for your go-ahead to push and deploy.
+**Status:** ✅ Done. Pushed and deployed 2026-12-24, CI green, signed off by Claude (D21).
 
 ## Review card (Nathan: read only this part)
 
 - **You can now:** open `/demo` without signing in and try every page (except the game and Admin) with invented data. It has a "How it works" page, a banner back to sign-in, and `/login` has "Try the demo".
 - **Try it:** `pnpm --filter @jhc/web dev:local`, then open `/demo` on the address it prints.
-- 🟥 **Decide:** push and deploy?
+- **Live:** https://job-hunt-copilot-theta.vercel.app/demo
 - 🟨 **Risks:** to share views with the demo, most app pages changed how they call actions (same behaviour, tests pass). In the demo, results-file upload and "delete my data" say they're off, and Gmail links are disabled.
-- **Tests:** 181 unit and 42 browser tests pass. Database tests: 287 of 289; the 2 failures come from Milestone 10 game tables left in this Mac's local database (this milestone changes no tables). Not yet run on GitHub CI. Code review: no must-fix findings.
+- **Tests:** 181 unit and 42 browser tests pass. Database tests: 287 of 289; the 2 failures come from Milestone 10 game tables left in this Mac's local database (this milestone changes no tables). GitHub CI passed (including all 42 browser tests). Code review: no must-fix findings.
 - **Files worth a look:** `apps/web/src/proxy.ts` (what's public), `apps/web/src/components/app-env.tsx` (real vs demo actions), `apps/web/src/app/demo/_lib/actions.ts` (demo behaviour), `apps/web/src/app/demo/_lib/seed.ts` (made-up data).
 
 ---

@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { newSearch, saveProfile } from "../settings/actions";
 import { Field, LinesField, inputCls, toLines } from "../settings/fields";
 import type { ProfileData } from "../settings/profile-form";
+import { useServerDraft } from "@/lib/use-server-state";
 
 const nul = (s: string) => (s.trim() === "" ? null : s.trim());
 
@@ -28,7 +29,7 @@ export function WelcomeView({
   const hydrated = useHydrated();
   const router = useRouter();
   const [step, setStep] = useState<Step>(!hasProfile ? 1 : searches.length === 0 ? 2 : 3);
-  const [f, setF] = useState({
+  const [f, setF, savedF] = useServerDraft({
     name: profile.name ?? "",
     school: profile.school ?? "",
     gradDate: profile.gradDate ?? "",
@@ -58,6 +59,7 @@ export function WelcomeView({
       });
       if (res.error) setError(res.error);
       else {
+        savedF(f);
         setStep(searches.length ? 3 : 2);
         router.refresh();
       }

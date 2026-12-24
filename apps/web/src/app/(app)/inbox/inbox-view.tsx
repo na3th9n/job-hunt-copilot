@@ -7,6 +7,7 @@ import { LocalTime } from "@/components/local-time";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useServerState } from "@/lib/use-server-state";
 
 export type InboxRow = {
   id: string;
@@ -30,7 +31,7 @@ const gmailUrl = (id: string) => `https://mail.google.com/mail/u/0/#all/${encode
 export function InboxView({ items: initial, aliases }: { items: InboxRow[]; aliases: AliasRow[] }) {
   const { setInboxDone } = useActions();
   const hydrated = useHydrated();
-  const [items, setItems] = useState(initial);
+  const [items, setItems] = useServerState(initial);
   const [undo, setUndo] = useState<InboxRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();

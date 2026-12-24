@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/lib/use-hydrated";
 import { Field, LinesField, Section, inputCls, toLines } from "./fields";
+import { useServerDraft } from "@/lib/use-server-state";
 
 type ProofPoint = { name: string; oneLiner: string; whenToUse: string };
 export type ProfileData = {
@@ -28,7 +29,7 @@ const nul = (s: string) => (s.trim() === "" ? null : s.trim());
 export function ProfileForm({ initial }: { initial: ProfileData }) {
   const { saveProfile } = useActions();
   const hydrated = useHydrated();
-  const [f, setF] = useState({
+  const [f, setF, savedF] = useServerDraft({
     name: initial.name ?? "",
     school: initial.school ?? "",
     gradDate: initial.gradDate ?? "",
@@ -43,7 +44,7 @@ export function ProfileForm({ initial }: { initial: ProfileData }) {
     startDateConstraints: initial.startDateConstraints ?? "",
     outreachStyle: initial.outreachStyle ?? "",
   });
-  const [proofs, setProofs] = useState<ProofPoint[]>(initial.proofPoints);
+  const [proofs, setProofs, savedProofs] = useServerDraft<ProofPoint[]>(initial.proofPoints);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
@@ -69,6 +70,10 @@ export function ProfileForm({ initial }: { initial: ProfileData }) {
         startDateConstraints: nul(f.startDateConstraints),
         outreachStyle: nul(f.outreachStyle),
       });
+      if (!res.error) {
+        savedF(f);
+        savedProofs(proofs);
+      }
       setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: "Saved." });
     });
   }
