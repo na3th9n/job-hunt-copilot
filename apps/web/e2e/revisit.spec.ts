@@ -136,3 +136,53 @@ test("company settings show newer values on return and saving keeps them", async
   const { data } = await client.from("user_company_prefs").select("notes, tier_override").eq("user_id", userId).single();
   expect(data).toEqual({ notes: "new notes", tier_override: 2 });
 });
+
+test("a half-typed application note survives a newer application arriving", async ({ page, context }) => {
+  const { client, userId } = await admin();
+  const add = (position: string, date: string) =>
+    client.from("applications").insert({ user_id: userId, company_name: COMPANY, position, date_applied: date, status: "applied", dedupe_key: position });
+  await add("Older role", "2026-01-01");
+  await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
+  const panel = shown(page, "side-panel");
+
+  await page.goto("/applications");
+  await ready(page);
+  await panel.getByLabel("Notes").fill("half a thought"); // the default row, never clicked
+  await nav(page, "Leads");
+  await add("Newer role", "2026-02-01");
+  await nav(page, "Applications");
+
+  await expect(shown(page, "row")).toHaveCount(2);
+  await expect(panel).toContainText("Older role");
+  await expect(panel.getByLabel("Notes")).toHaveValue("half a thought");
+});
+
+test("a refresh that was read before a skip doesn't bring the lead back", async ({ page, context }) => {
+  const { client, userId } = await admin();
+  await client.from("leads").insert({ user_id: userId, company_name: COMPANY, role_title: "Software Engineer", source: "manual", dedupe_key: "late" });
+  await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
+
+  await page.goto("/leads");
+  await ready(page);
+  await nav(page, "Applications");
+  await expect(page.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
+
+  // Hold the refresh that Back triggers: the server has answered, the page hasn't got it yet.
+  let held = false;
+  await page.route("**/leads*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    held = true;
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.fulfill({ response });
+  });
+  await page.goBack();
+  await expect.poll(() => held).toBe(true);
+
+  const saved = page.waitForResponse((r) => Boolean(r.request().headers()["next-action"]));
+  await page.keyboard.press("s");
+  await saved;
+  // The old answer can land a moment after the save does; give it time to.
+  await page.waitForTimeout(2000);
+  await expect(shown(page, "row")).toHaveCount(0);
+});

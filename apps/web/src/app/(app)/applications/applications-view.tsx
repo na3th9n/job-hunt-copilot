@@ -110,7 +110,9 @@ export function ApplicationsView({
   }, [apps, status, query, terminal]);
 
   const onRowsChange = useCallback((ids: string[]) => setOrder(ids), []);
-  const effectiveId = selectedId && order.includes(selectedId) ? selectedId : (order[0] ?? null);
+  // The row with unsaved notes stays open even if a status change drops it from the list.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const effectiveId = selectedId && (order.includes(selectedId) || selectedId === editingId) ? selectedId : (order[0] ?? null);
   const selected = apps.find((a) => a.id === effectiveId) ?? null;
   const move = (delta: number) => {
     if (!order.length) return;
@@ -180,6 +182,11 @@ export function ApplicationsView({
         {panelOpen && selected && (
           <ApplicationPanel
             key={selected.id}
+            onEditing={(editing) => {
+              // Pin the row being typed in: newer applications must not swap the panel.
+              if (editing) setSelectedId(selected.id);
+              setEditingId(editing ? selected.id : null);
+            }}
             app={selected}
             statusLabel={label[selected.status] ?? selected.status}
             events={eventsByApp.get(selected.id) ?? []}
@@ -197,12 +204,14 @@ function ApplicationPanel({
   statusLabel,
   events,
   onSaved,
+  onEditing,
   onClose,
 }: {
   app: ApplicationRow;
   statusLabel: string;
   events: EventRow[];
   onSaved: (notes: string | null) => void;
+  onEditing: (editing: boolean) => void;
   onClose: () => void;
 }) {
   const { saveApplicationNotes } = useActions();
@@ -218,6 +227,7 @@ function ApplicationPanel({
       else {
         setState("saved");
         savedNotes(notes);
+        onEditing(false);
         onSaved(notes.trim() === "" ? null : notes);
       }
     });
@@ -271,6 +281,7 @@ function ApplicationPanel({
           value={notes}
           onChange={(e) => {
             setNotes(e.target.value);
+            onEditing(e.target.value !== (app.notes ?? ""));
             setState("idle");
           }}
           onKeyDown={(e) => {

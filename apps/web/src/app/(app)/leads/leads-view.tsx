@@ -124,7 +124,18 @@ const STATUS_ORDER: LeadStatus[] = ["not_applied", "pending", "applied", "skippe
 export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
   const { setLeadStatus } = useActions();
   const href = useAppHref();
-  const [leads, setLeads] = useServerState(initialLeads);
+  const [rows, setLeads] = useServerState(initialLeads);
+  // A refresh read before a save can arrive after it, so remember what was saved
+  // and when, and ignore rows older than that.
+  const [saved, setSaved] = useState<Record<string, { status: LeadStatus; at: string }>>({});
+  const leads = useMemo(
+    () =>
+      rows.map((l) => {
+        const s = saved[l.id];
+        return s && Date.parse(s.at) > Date.parse(l.status_changed_at ?? "1970-01-01") ? { ...l, status: s.status, status_changed_at: s.at } : l;
+      }),
+    [rows, saved],
+  );
   const [status, setStatus] = useState<string>("not_applied");
   const [priority, setPriority] = useState("");
   const [track, setTrack] = useState("");
@@ -177,15 +188,17 @@ export function LeadsView({ initialLeads }: { initialLeads: LeadRow[] }) {
     const i = order.indexOf(lead.id);
     const after = order[i + 1] ?? order[i - 1] ?? null;
     if (status && status !== next) setSelectedId(after);
-    setLeads((all) => all.map((l) => (l.id === lead.id ? { ...l, status: next } : l)));
+    setLeads((all) => all.map((l) => (l.id === lead.id ? { ...l, status: next, status_changed_at: new Date().toISOString() } : l)));
     setMessage(`${lead.company_name}: ${LEAD_STATUS_LABEL[next]}`);
     startTransition(async () => {
       const res = await setLeadStatus(lead.id, next);
       if (res.error) {
         setLeads((all) => all.map((l) => (l.id === lead.id ? { ...l, status: previous } : l)));
         setMessage(res.error);
-      } else if (res.applicationCreated) {
-        setMessage(`${lead.company_name}: Applied (added to Applications)`);
+      } else {
+        const at = res.changedAt;
+        if (at) setSaved((all) => ({ ...all, [lead.id]: { status: next, at } }));
+        if (res.applicationCreated) setMessage(`${lead.company_name}: Applied (added to Applications)`);
       }
     });
   };

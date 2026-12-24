@@ -10,21 +10,22 @@ import { LEAD_STATUS_LABEL, type LeadStatus } from "@/lib/labels";
  * company + position (e.g. from the Sheet import), or a new one dated today.
  * Runs as the signed-in user, so RLS limits it to their own leads.
  */
-export async function setLeadStatus(leadId: string, status: LeadStatus): Promise<{ error?: string; applicationCreated?: boolean }> {
+export async function setLeadStatus(leadId: string, status: LeadStatus): Promise<{ error?: string; applicationCreated?: boolean; changedAt?: string }> {
   if (!(status in LEAD_STATUS_LABEL)) return { error: "Unknown status" };
   const user = await getCurrentUser();
   const db = await createClient();
+  const changedAt = new Date().toISOString();
   const { data: lead, error } = await db
     .from("leads")
-    .update({ status, status_changed_at: new Date().toISOString() })
+    .update({ status, status_changed_at: changedAt })
     .eq("id", leadId)
     .select("id, company_id, company_name, role_title")
     .single();
   if (error || !lead) return { error: "Couldn't update the lead." };
 
-  if (status !== "applied") return {};
+  if (status !== "applied") return { changedAt };
   const { data: linked } = await db.from("applications").select("id").eq("lead_id", lead.id).limit(1);
-  if (linked?.length) return {};
+  if (linked?.length) return { changedAt };
   const { data: sameCompany } = await db
     .from("applications")
     .select("id, company_name, position")
@@ -35,7 +36,7 @@ export async function setLeadStatus(leadId: string, status: LeadStatus): Promise
   );
   if (match) {
     await db.from("applications").update({ lead_id: lead.id }).eq("id", match.id);
-    return {};
+    return { changedAt };
   }
   const today = new Date().toISOString().slice(0, 10);
   const { error: appError } = await db.from("applications").upsert(
@@ -53,5 +54,5 @@ export async function setLeadStatus(leadId: string, status: LeadStatus): Promise
     { onConflict: "user_id,dedupe_key", ignoreDuplicates: true },
   );
   if (appError) return { error: "Lead marked applied, but the application couldn't be created." };
-  return { applicationCreated: true };
+  return { applicationCreated: true, changedAt };
 }
