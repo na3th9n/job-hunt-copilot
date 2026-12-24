@@ -43,6 +43,9 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(bad).toEqual([]));
 
+/** Pages you've left stay in the document, hidden, so only look at what's on screen. */
+const onScreen = (page: Page, testId: string) => page.getByTestId(testId).filter({ visible: true });
+
 const nav = (page: Page, name: string) => page.locator("aside").getByRole("link", { name, exact: true }).click();
 
 test("a signed-out visitor can open every demo page", async ({ page }) => {
@@ -70,40 +73,43 @@ test("the sign-in page offers the demo, and the demo leads back", async ({ page 
 });
 
 test("leads can be sorted and worked, and the change carries to other pages until a refresh", async ({ page }) => {
-  await page.goto("/demo/leads");
-  await expect(page.getByTestId("side-panel")).toBeVisible();
+  // Open Applications first: a page already visited must still show later changes.
+  await page.goto("/demo/applications");
+  await expect(onScreen(page, "row").first()).toBeVisible();
+  await nav(page, "Leads");
+  await expect(onScreen(page, "side-panel")).toBeVisible();
   // The top lead is Placeholder Labs' new-grad role.
-  await expect(page.getByTestId("side-panel")).toContainText("Placeholder Labs");
-  await page.getByTestId("side-panel").getByRole("button", { name: /^Applied/ }).click();
-  await expect(page.getByTestId("toast")).toContainText("added to Applications");
+  await expect(onScreen(page, "side-panel")).toContainText("Placeholder Labs");
+  await onScreen(page, "side-panel").getByRole("button", { name: /^Applied/ }).click();
+  await expect(onScreen(page, "toast")).toContainText("added to Applications");
   await nav(page, "Applications");
-  await expect(page.getByTestId("row").filter({ hasText: "Placeholder Labs" }).filter({ hasText: "Software Engineer, New Grad" })).toBeVisible();
+  await expect(onScreen(page, "row").filter({ hasText: "Placeholder Labs" }).filter({ hasText: "Software Engineer, New Grad" })).toBeVisible();
 
   await nav(page, "Leads");
-  await page.getByTestId("draft-outreach").click();
-  await expect(page.getByTestId("outreach-msg")).toContainText("outreach queue");
-  await page.getByTestId("paste-link-url").fill("https://jobs.example.com/123");
+  await onScreen(page, "draft-outreach").click();
+  await expect(onScreen(page, "outreach-msg")).toContainText("outreach queue");
+  await onScreen(page, "paste-link-url").fill("https://jobs.example.com/123");
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByTestId("paste-link-notice")).toContainText("Queued");
+  await expect(onScreen(page, "paste-link-notice")).toContainText("Queued");
 
   await page.reload();
-  await expect(page.getByTestId("job-link").filter({ hasText: "jobs.example.com" })).toHaveCount(0);
+  await expect(onScreen(page, "job-link").filter({ hasText: "jobs.example.com" })).toHaveCount(0);
 });
 
 test("today, inbox and outreach actions work", async ({ page }) => {
   await page.goto("/demo/today");
   await page.getByRole("button", { name: "Mark all read" }).click();
-  await expect(page.getByTestId("unread-count")).toHaveCount(0);
+  await expect(onScreen(page, "unread-count")).toHaveCount(0);
   await page.getByRole("button", { name: "Run my daily jobs now" }).click();
-  await expect(page.getByTestId("run-daily")).toContainText("Demo:");
+  await expect(onScreen(page, "run-daily")).toContainText("Demo:");
 
   await nav(page, "Inbox");
-  await expect(page.getByTestId("inbox-item")).toHaveCount(3);
-  await page.getByTestId("mark-done").first().click();
-  await expect(page.getByTestId("inbox-item")).toHaveCount(2);
+  await expect(onScreen(page, "inbox-item")).toHaveCount(3);
+  await onScreen(page, "mark-done").first().click();
+  await expect(onScreen(page, "inbox-item")).toHaveCount(2);
 
   await nav(page, "Outreach");
-  const card = page.getByTestId("contact-card").filter({ hasText: "Riley Madeup" });
+  const card = onScreen(page, "contact-card").filter({ hasText: "Riley Madeup" });
   await card.getByTestId("confirm-contact").click();
   await expect(card).toHaveAttribute("data-confirmed", "true");
   await card.getByTestId("mark-sent").click();
@@ -116,21 +122,21 @@ test("companies, settings, runs and import work or say they're off", async ({ pa
   await page.getByRole("button", { name: "Watch", exact: true }).first().click();
   await page.getByRole("link", { name: "Invented Rockets" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Invented Rockets" })).toBeVisible();
-  await page.getByTestId("network-button").click();
-  await expect(page.getByTestId("network-button")).toContainText("Networking queued");
+  await onScreen(page, "network-button").click();
+  await expect(onScreen(page, "network-button")).toContainText("Networking queued");
 
   await nav(page, "Settings");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved.");
   await page.getByRole("link", { name: "Searches" }).click();
   await page.getByRole("button", { name: "Save search" }).click();
-  await expect(page.getByTestId("search-status")).toHaveText("Saved.");
+  await expect(onScreen(page, "search-status")).toHaveText("Saved.");
   await page.getByRole("link", { name: "Connect your AI", exact: true }).click();
-  await page.getByTestId("key-name").fill("My test key");
+  await onScreen(page, "key-name").fill("My test key");
   await page.getByRole("button", { name: "Create key" }).click();
-  await expect(page.getByTestId("new-key-value")).toContainText("not-real");
+  await expect(onScreen(page, "new-key-value")).toContainText("not-real");
   await page.getByRole("link", { name: "Your data" }).click();
-  await page.getByTestId("delete-confirm").fill("delete my data");
+  await onScreen(page, "delete-confirm").fill("delete my data");
   await page.getByRole("button", { name: "Delete my account and data" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Off in the demo" })).toBeVisible();
 
@@ -139,23 +145,23 @@ test("companies, settings, runs and import work or say they're off", async ({ pa
   await expect(page.getByText("Demo test run finished.")).toBeVisible();
 
   await nav(page, "Import");
-  await page.getByTestId("csv-input").setInputFiles({
+  await onScreen(page, "csv-input").setInputFiles({
     name: "Jobs.csv",
     mimeType: "text/csv",
     buffer: Buffer.from("Company,Position,Date Applied,Status\nInvented Rockets,Engineer,2026-01-05,Applied\n"),
   });
   await page.getByRole("button", { name: "Import 1 new" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Imported 1 row" })).toBeVisible();
-  await page.getByTestId("results-file").setInputFiles({ name: "r.json", mimeType: "application/json", buffer: Buffer.from("{}") });
-  await expect(page.getByTestId("results-error")).toContainText("Off in the demo");
+  await onScreen(page, "results-file").setInputFiles({ name: "r.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect(onScreen(page, "results-error")).toContainText("Off in the demo");
 });
 
 test("a signed-in user in the demo sees only made-up data and changes nothing real", async ({ page, context }) => {
   await signIn(context, E2E_USERS.allowed.email, E2E_USERS.allowed.password);
   await page.goto("/demo/leads");
-  await expect(page.getByTestId("user-name")).toHaveText("Alex Example");
-  await page.getByTestId("side-panel").getByRole("button", { name: /^Skip/ }).click();
-  await expect(page.getByTestId("toast")).toContainText("Skipped");
+  await expect(onScreen(page, "user-name")).toHaveText("Alex Example");
+  await onScreen(page, "side-panel").getByRole("button", { name: /^Skip/ }).click();
+  await expect(onScreen(page, "toast")).toContainText("Skipped");
 });
 
 test("only /demo is public: other pages and writes stay shut", async ({ page, request }) => {
@@ -164,7 +170,7 @@ test("only /demo is public: other pages and writes stay shut", async ({ page, re
     await expect(page, path).toHaveURL(/\/login$/);
   }
   // A server action is a POST to a page's address; none gets through under /demo.
-  for (const path of ["/demo", "/demo/leads"]) {
+  for (const path of ["/demo", "/demo/leads", "/demo/companies/x.png"]) {
     const res = await request.post(path, { headers: { "next-action": "0".repeat(42) }, data: "[]" });
     expect(res.status()).toBe(405);
   }

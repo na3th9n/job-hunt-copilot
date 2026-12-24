@@ -34,7 +34,7 @@ export type Outreach = { id: string; contact_id: string; channel: string; status
 export type Prefs = { company_id: string; tier_override: number | null; location_exempt: boolean; notes: string | null; companies: { name: string; tier: number | null } | null };
 export type Shared = { name: string; tier: number | null; size_bucket: string | null; stage: string | null; is_yc: boolean; yc_batch: string | null; careers_url: string | null; description: string | null };
 
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 const safeHref = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
 export type CompanyViewProps = {

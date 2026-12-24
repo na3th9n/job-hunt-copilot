@@ -42,6 +42,10 @@ function demoGraph() {
       if (found) todo.push(found);
       else external.add(m[2]!);
     }
+    for (const m of code.matchAll(/\bimport\(\s*["']([^"']+)["']/g)) {
+      const found = resolve(file, m[1]!);
+      if (found) todo.push(found);
+    }
   }
   return { files: [...seen], external };
 }

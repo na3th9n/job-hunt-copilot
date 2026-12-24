@@ -168,6 +168,14 @@ Sources: [Supabase pricing](https://supabase.com/pricing), [Supabase project pau
 - **Why:** with no hands-on QA (D21), a second pair of eyes that didn't write the code catches what the builder missed.
 - **Cost:** one extra helper agent per milestone, read-only, report capped at 40 lines.
 
+## D25. Public demo, browser-only
+
+- **Date:** 2026-12-23 (Milestone 11)
+- **Chose:** `/demo`, open to anyone, with made-up data held in the visitor's browser. It reuses the real page views; they get their actions from the surrounding app, so the demo swaps in in-memory ones. The proxy makes only `/demo` public and refuses anything but reading under it, so no server action can run from a demo page. Every app page is there except the game and Admin, plus a "How it works" page.
+- **Considered:** a shared demo account with a real database; screenshots or a video; a guided pop-up tour.
+- **Why:** the real app stays invite-only, and a visitor can try everything with nothing to leak or clean up.
+- **Note:** D24 is on the `game/office-tower` branch.
+
 ---
 
 ## Still open

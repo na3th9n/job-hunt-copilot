@@ -33,6 +33,8 @@ Last updated: 2026-12-13 (rewritten for "bring your own AI", D16: see [[AI-APPRO
 | 7 | Daily schedule + digest + **shadow mode** | get a morning email; compare with the current task for 1–2 weeks | — |
 | 8 | Outreach workspace + queue | press "Draft outreach" and get contacts and drafts back | **contact sourcing (O2)** |
 | 9 | Friends-ready + networking + company pages | invite a first friend safely, using their own AI | — |
+| 10 | Office Tower game (parked on branch `game/office-tower`) | — | — |
+| 11 | Public demo | try the app at `/demo` with made-up data, no sign-in | — |
 
 **Switch-over point:** after Milestone 7's shadow-mode comparison shows the new prompts match or beat the current scheduled task, you turn the old one off.
 **Friends point:** after Milestone 9's security review and one-friend trial.

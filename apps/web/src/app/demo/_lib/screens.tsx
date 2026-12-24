@@ -25,12 +25,13 @@ import { RunHealth, type LastRun } from "@/app/(app)/today/run-health";
 import { DigestToggle, Notifications, RunDailyButton } from "@/app/(app)/today/today-client";
 import { DEMO_APP_URL, promptContext } from "./actions";
 import { COMPANIES, DEMO_USER, STATUSES, groupInput } from "./seed";
-import { useDemo } from "./store";
+import { useDemo, useKeyWhenShown } from "./store";
 
 const statusLabels = Object.fromEntries(STATUSES.map((s) => [s.key, s.label]));
 
 export function TodayScreen() {
   const s = useDemo();
+  const shown = useKeyWhenShown();
   const runs = Object.fromEntries(
     (["job_search", "tracking", "daily", "fetch"] as const).map((k) => [k, (s.runs.find((r) => r.type === k) ?? null) as LastRun | null]),
   );
@@ -40,14 +41,15 @@ export function TodayScreen() {
         <RunDailyButton />
       </PageHeader>
       <RunHealth runs={runs} hasSearch={s.searches.some((x) => x.enabled)} nowIso={new Date().toISOString()} runsHref="/demo/runs" />
-      <Notifications initial={s.notifications} />
-      <DigestToggle initial={s.digestEmail} />
+      <Notifications key={`n${shown}`} initial={s.notifications} />
+      <DigestToggle key={`d${shown}`} initial={s.digestEmail} />
     </div>
   );
 }
 
 export function LeadsScreen() {
-  return <LeadsView initialLeads={useDemo().leads} />;
+  const s = useDemo();
+  return <LeadsView key={useKeyWhenShown()} initialLeads={s.leads} />;
 }
 
 export function FilteredScreen() {
@@ -57,17 +59,18 @@ export function FilteredScreen() {
 
 export function ApplicationsScreen() {
   const s = useDemo();
-  return <ApplicationsView initialApps={s.applications} events={s.events} statuses={STATUSES} />;
+  return <ApplicationsView key={useKeyWhenShown()} initialApps={s.applications} events={s.events} statuses={STATUSES} />;
 }
 
 export function InboxScreen() {
   const s = useDemo();
   const items = s.inbox.map((i) => ({ ...i, application: s.applications.find((a) => a.id === i.application_id) ?? null }));
-  return <InboxView items={items} aliases={s.aliases} />;
+  return <InboxView key={useKeyWhenShown()} items={items} aliases={s.aliases} />;
 }
 
 export function OutreachScreen() {
   const s = useDemo();
+  const shown = useKeyWhenShown();
   const queue = s.queue.filter((q) => q.kind !== "job_link");
   return (
     <div>
@@ -79,7 +82,7 @@ export function OutreachScreen() {
           </span>
         }
       />
-      <OutreachView contacts={s.contacts} outreach={s.outreach} queue={queue} />
+      <OutreachView key={shown} contacts={s.contacts} outreach={s.outreach} queue={queue} />
     </div>
   );
 }
@@ -98,6 +101,7 @@ export function CompanyScreen() {
     decoded = decodeURIComponent(raw);
   } catch {}
   const key = companyKey(decoded);
+  const shown = useKeyWhenShown();
   const mine = <T extends { company_name: string | null }>(rows: T[]) => rows.filter((r) => companyKey(r.company_name) === key);
   const leads = mine(s.leads);
   const apps = mine(s.applications);
@@ -110,8 +114,8 @@ export function CompanyScreen() {
     : null;
   return (
     <CompanyView
-      // A new company starts its forms afresh.
-      key={key}
+      // A new company, or changed data, starts its forms afresh.
+      key={`${key}:${shown}`}
       name={name}
       companyKey={key}
       tier={pref?.tierOverride ?? shared?.tier ?? null}
@@ -134,7 +138,8 @@ export function CompanyScreen() {
 }
 
 export function ProfileScreen() {
-  return <ProfileForm initial={useDemo().profile} />;
+  const s = useDemo();
+  return <ProfileForm key={useKeyWhenShown()} initial={s.profile} />;
 }
 
 export function SearchesScreen() {

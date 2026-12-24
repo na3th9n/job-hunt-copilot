@@ -304,8 +304,8 @@ export function makeSeed(now = new Date()): DemoState {
   const runs = [
     run(1, "daily", 0, "4 new leads, 2 emails recorded, 1 follow-up due.", { leadsAdded: 4, filteredOut: 7, emailsRecorded: 2 }, "connector"),
     run(2, "fetch", 0, "12 new postings saved for your AI to judge.", { postingsAdded: 12 }, "app"),
-    run(3, "job_search", 1, "3 new leads, 5 filtered out.", { leadsAdded: 3, filteredOut: 5 }, "connector"),
-    run(4, "tracking", 1, "Read 6 emails; 1 application moved to OA.", { emailsRecorded: 6 }, "connector"),
+    run(3, "job_search", 0.75, "3 new leads, 5 filtered out.", { leadsAdded: 3, filteredOut: 5 }, "connector"),
+    run(4, "tracking", 0.75, "Read 6 emails; 1 application moved to OA.", { emailsRecorded: 6 }, "connector"),
     run(5, "outreach", 2, "Found 2 contacts at Sample Payments and wrote drafts.", { contactsSaved: 2, draftsSaved: 2 }, "upload"),
   ];
 
