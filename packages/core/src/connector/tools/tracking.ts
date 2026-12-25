@@ -39,9 +39,12 @@ type AppRow = {
   last_activity_at: Date | null;
 };
 
+// Text in, Date out. A bare z.coerce.date() has no JSON Schema form, which breaks the connector's tool list.
+const DateInput = z.string().pipe(z.coerce.date());
+
 const EmailEvent = z.object({
   gmailMessageId: z.string().trim().min(1).max(200),
-  receivedAt: z.coerce.date(),
+  receivedAt: DateInput,
   kind: z.enum(EMAIL_KINDS),
   company: z.string().trim().min(1).max(120).regex(/^[^\r\n]*$/, "one line only"),
   position: z.string().trim().max(200).regex(/^[^\r\n]*$/, "one line only").optional().nullable(),
@@ -263,7 +266,7 @@ export const trackingTools = [
     description:
       "Returns the user's applications as a compact list (id, company, position, status, date applied, last activity) plus their company aliases (e.g. twitch → Amazon) and when the last tracking run finished. Use it to match emails before calling record_email_events. Pass `since` (a date) to get only applications added or active since then.",
     readOnly: true,
-    input: z.object({ since: z.coerce.date().optional() }),
+    input: z.object({ since: DateInput.optional() }),
     async handler({ tx }, { since }) {
       const apps = since
         ? await tx`
